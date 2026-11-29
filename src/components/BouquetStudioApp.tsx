@@ -76,6 +76,7 @@ import {
   PhotoFrameStyle,
   CanvasEnvironment,
   DEFAULT_BOUQUET_LOCK,
+  DEFAULT_BOUQUET_POSE,
   RECIPIENT_REACTIONS,
   FLOWER_CATALOG,
   WRAPPER_CATALOG,
@@ -88,6 +89,7 @@ import {
   PHOTO_FRAME_CATALOG,
   ENVIRONMENT_CATALOG,
   ROMANTIC_SWATCHES,
+  STARTER_TEMPLATES,
   getCardThemePalette,
 } from '../types/bouquet';
 import { FlowerRenderer } from './flowers/FlowerRenderer';
@@ -134,7 +136,9 @@ import {
   applyStudioCatalogOrganization,
   fetchStudioCatalogOverridesFromServer,
   getLiveStudioCatalogOverrides,
+  resolveStudioTemplates,
   subscribeStudioCatalogOverrides,
+  type ResolvedStudioTemplate,
   type StudioCatalogOverrides,
 } from '../lib/studioCatalogConfig';
 import { BrandLogoMark } from './BrandLogoMark';
@@ -229,6 +233,7 @@ import { MobilePWAInstallToast } from './MobilePWAInstallToast';
 // ============================================================================
 
 type MobileCategory =
+  | 'templates'
   | 'wrapping'
   | 'flowers'
   | 'fillers'
@@ -248,6 +253,39 @@ const PAPER_SWATCHES = [
   { label: 'Sage Whisper', short: 'Sage', hex: '#a7f3d0' },
   { label: 'Cream Linen', short: 'Cream', hex: '#fef3c7' }
 ];
+
+function getStudioAssetCircleTone(
+  isPremium: boolean,
+  isSelected: boolean,
+  isDarkMode: boolean
+): string {
+  if (isSelected) {
+    return isPremium
+      ? isDarkMode
+        ? 'border-[#E6B89C] ring-2 ring-[#E6B89C]/35 bg-gradient-to-br from-[#3D312C] via-[#322824] to-[#29211E] shadow-[0_3px_12px_-3px_rgba(230,184,156,0.35)]'
+        : 'border-[#B4846C] ring-2 ring-[#D8AE82]/45 bg-gradient-to-br from-[#FFFDF9] via-[#FBF3E7] to-[#F3E4CE] shadow-[0_3px_12px_-3px_rgba(180,132,108,0.28)]'
+      : 'border-[#B4846C] ring-2 ring-[#B4846C]/30 bg-white dark:bg-[#292524] shadow-xs';
+  }
+  if (isPremium) {
+    return isDarkMode
+      ? 'border-[#C89B6E]/70 ring-1 ring-inset ring-[#E6B89C]/20 bg-gradient-to-br from-[#3A2F2B] via-[#302623] to-[#271F1D] shadow-[inset_0_1px_0_rgba(251,246,241,0.08)] group-hover:border-[#E6B89C] group-hover:shadow-[0_4px_12px_-4px_rgba(230,184,156,0.28)]'
+      : 'border-[#CFA272]/85 ring-1 ring-inset ring-[#EBD3B4]/65 bg-gradient-to-br from-[#FFFDF9] via-[#FBF5EC] to-[#F5E8D6] shadow-[inset_0_1px_0_rgba(255,253,249,0.9)] group-hover:border-[#B4846C] group-hover:shadow-[0_4px_12px_-4px_rgba(180,132,108,0.26)]';
+  }
+  return isDarkMode
+    ? 'bg-[#292524] border-stone-700 group-hover:border-[#B4846C]'
+    : 'bg-stone-50/70 border-stone-200/90 group-hover:border-[#B4846C]';
+}
+
+function getStudioTemplateCardTone(isPremium: boolean, isDarkMode: boolean): string {
+  if (isPremium) {
+    return isDarkMode
+      ? 'bg-gradient-to-br from-[#372D29] via-[#2F2623] to-[#28201E] border-[#C89B6E]/80 ring-1 ring-inset ring-[#E6B89C]/20 hover:border-[#E6B89C] text-[#FBF6F1] shadow-[0_3px_12px_-5px_rgba(230,184,156,0.24)]'
+      : 'bg-gradient-to-br from-[#FFFDF9] via-[#FCF6EC] to-[#F6E9D7] border-[#CFA272] ring-1 ring-inset ring-[#EBD3B4]/60 hover:border-[#B4846C] text-[#2A201D] shadow-[0_3px_12px_-5px_rgba(180,132,108,0.22)]';
+  }
+  return isDarkMode
+    ? 'bg-[#2B2321] border-[#5E4E49] hover:border-[#E6B89C] text-[#FBF6F1]'
+    : 'bg-[#FFFDF9] border-[#DECBB9] hover:border-[#B4846C] text-[#2A201D]';
+}
 
 export default function App() {
   const {
@@ -285,7 +323,7 @@ export default function App() {
     loadSnapshot
   } = useBouquetStore();
 
-  const [activeTab, setActiveTab] = useState<'flowers' | 'wrap' | 'card' | 'layers'>('flowers');
+  const [activeTab, setActiveTab] = useState<'flowers' | 'wrap' | 'card' | 'layers' | 'templates'>('flowers');
   const [mobileCategory, setMobileCategory] = useState<MobileCategory>('wrapping');
   const [mobilePopover, setMobilePopover] = useState<'color' | 'stem' | 'layers' | 'card' | 'voice' | null>(null);
   const [activeColorTarget, setActiveColorTarget] = useState<UnifiedColorTarget>('wrapper');
@@ -2930,6 +2968,141 @@ export default function App() {
     [studioCatalogOverrides]
   );
 
+  const studioTemplates = useMemo(
+    () =>
+      resolveStudioTemplates(
+        STARTER_TEMPLATES,
+        studioCatalogOverrides,
+        premiumAssetConfig,
+        { includeHidden: false }
+      ),
+    [studioCatalogOverrides, premiumAssetConfig]
+  );
+
+  const handleApplyStudioTemplate = useCallback(
+    (tpl: ResolvedStudioTemplate) => {
+      const current = useBouquetStore.getState();
+      const stockMessages = new Set<string>([
+        '',
+        'Every petal in this bouquet holds a reason why you make my world brighter.',
+        'Every petal in this bouquet was chosen to remind you how deeply you are cherished.',
+        ...STARTER_TEMPLATES.map((st) => (st.snapshot.card?.message || '').trim()),
+      ]);
+      const stockRecipients = new Set<string>([
+        '',
+        'My Dearest',
+        ...STARTER_TEMPLATES.map((st) => (st.snapshot.card?.to || '').trim()),
+      ]);
+      const stockSenders = new Set<string>([
+        '',
+        'Yours Always',
+        ...STARTER_TEMPLATES.map((st) => (st.snapshot.card?.from || '').trim()),
+      ]);
+
+      const curTo = (current.card?.to || '').trim();
+      const curFrom = (current.card?.from || '').trim();
+      const curMsg = (current.card?.message || '').trim();
+      const hasCustomTo = Boolean(curTo && !stockRecipients.has(curTo));
+      const hasCustomFrom = Boolean(curFrom && !stockSenders.has(curFrom));
+      const hasCustomMsg = Boolean(curMsg && !stockMessages.has(curMsg));
+
+      const stamp = Date.now();
+      const nextSnap: BouquetSnapshot = {
+        items: (tpl.snapshot.items || []).map((it, idx) => ({
+          ...it,
+          id: `tpl-${tpl.id}-${stamp}-${idx}`,
+          locked: false,
+        })),
+        wrapStyle: tpl.snapshot.wrapStyle || 'chalice',
+        wrapColor: tpl.snapshot.wrapColor || '#EDE0F5',
+        ribbonColor: tpl.snapshot.ribbonColor || '#C084FC',
+        ribbonStyle: tpl.snapshot.ribbonStyle || 'satin',
+        environment: tpl.snapshot.environment || 'studio',
+        bouquetPose: tpl.snapshot.bouquetPose
+          ? { ...DEFAULT_BOUQUET_POSE, ...tpl.snapshot.bouquetPose }
+          : { ...DEFAULT_BOUQUET_POSE },
+        card: {
+          to: hasCustomTo ? current.card.to : '',
+          from: hasCustomFrom ? current.card.from : '',
+          message: hasCustomMsg
+            ? current.card.message
+            : tpl.snapshot.card?.message ||
+              'Every petal in this bouquet holds a reason why you make my world brighter.',
+          visibleOnStage: tpl.snapshot.card?.visibleOnStage ?? current.card?.visibleOnStage ?? true,
+          theme: tpl.snapshot.card?.theme || 'sealed',
+          customBg: tpl.snapshot.card?.customBg,
+          customAccent: tpl.snapshot.card?.customAccent,
+          x: tpl.snapshot.card?.x ?? 410,
+          y: tpl.snapshot.card?.y ?? 525,
+          scale: tpl.snapshot.card?.scale ?? 0.72,
+          rotation: tpl.snapshot.card?.rotation ?? 0,
+        },
+        voice: current.voice?.audioDataUrl
+          ? { ...current.voice }
+          : { ...DEFAULT_VOICE_KEEPSAKE },
+        lock: { ...DEFAULT_BOUQUET_LOCK },
+      };
+
+      if (!current.isSharedViewSnapshot) {
+        current.commitHistorySnapshot();
+      }
+      const savedPast = useBouquetStore.getState().past;
+      loadSnapshot(nextSnap);
+      useBouquetStore.setState({
+        past: savedPast,
+        future: [],
+        selectedId: null,
+      });
+      setMobilePopover(null);
+      triggerToast('Template applied — arrange freely!');
+    },
+    [loadSnapshot, triggerToast]
+  );
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const handleLoadFromAdmin = (ev: Event) => {
+      const customEv = ev as CustomEvent<{ snapshot?: BouquetSnapshot; name?: string }>;
+      const snap = customEv.detail?.snapshot;
+      if (snap && Array.isArray(snap.items) && snap.items.length > 0) {
+        const current = useBouquetStore.getState();
+        if (!current.isSharedViewSnapshot) {
+          current.commitHistorySnapshot();
+        }
+        const savedPast = useBouquetStore.getState().past;
+        loadSnapshot({
+          ...snap,
+          items: snap.items.map((it, idx) => ({
+            ...it,
+            id: `adm-tpl-${Date.now()}-${idx}`,
+            locked: false,
+          })),
+        });
+        useBouquetStore.setState({
+          past: savedPast,
+          future: [],
+          selectedId: null,
+        });
+      }
+      try {
+        window.history.pushState({}, '', '/?studio=1');
+      } catch {
+        // Ignore history error
+      }
+      setStealthGateSlug(null);
+      setShowLandingPage(false);
+      setIsGiftView(false);
+      setIsPreviewMode(false);
+      if (customEv.detail?.name) {
+        triggerToast(`Loaded "${customEv.detail.name}" into Studio.`);
+      }
+    };
+    window.addEventListener('sab:load-template-into-studio', handleLoadFromAdmin);
+    return () => {
+      window.removeEventListener('sab:load-template-into-studio', handleLoadFromAdmin);
+    };
+  }, [loadSnapshot, triggerToast]);
+
   const isGiftOrPreviewBackdrop = (isGiftView || isPreviewMode) && !stealthGateSlug;
   const envBackdrop = useMemo(
     () => getEnvironmentPageBackdrop(environment, isDarkMode),
@@ -5345,6 +5518,7 @@ export default function App() {
                   >
                     {(
                       [
+                        { id: 'templates', label: 'Templates' },
                         { id: 'wrapping', label: 'Wrappers' },
                         { id: 'flowers', label: 'Flowers' },
                         { id: 'fillers', label: 'Fillers' },
@@ -5365,6 +5539,7 @@ export default function App() {
                           key={cat.id}
                           type="button"
                           role="tab"
+                          data-testid={`studio-cat-${cat.id}`}
                           data-drawer-trigger="true"
                           aria-selected={isActive}
                           onClick={(e) => {
@@ -5485,6 +5660,96 @@ export default function App() {
                     }}
                     className="flex-1 min-w-0 flex items-start gap-2 sm:gap-3 overflow-x-auto no-scrollbar pt-0.5 pb-1 pr-2 scroll-smooth"
                   >
+                    {/* CATEGORY 0: CURATED & CUSTOM TEMPLATES (Live Miniature BouquetStage Stationery Cards) */}
+                    {mobileCategory === 'templates' && (
+                      <>
+                        {studioTemplates.length === 0 ? (
+                          <div
+                            className={`px-4 py-3 rounded-2xl border border-dashed text-xs italic ${
+                              isDarkMode
+                                ? 'bg-[#2B2321] border-[#5E4E49] text-[#C8B6AC]'
+                                : 'bg-[#FFFDF9] border-[#DECBB9] text-[#7D6B60]'
+                            }`}
+                            style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
+                          >
+                            No templates are currently shown in the Studio picker.
+                          </div>
+                        ) : (
+                          studioTemplates.map((tpl) => {
+                            const coutureTooltip =
+                              tpl.premiumAssetLabels.length > 0
+                                ? `Couture template (${tpl.premiumAssetLabels.join(', ')}) — free to try`
+                                : 'Couture template (free to try)';
+                            return (
+                              <button
+                                key={tpl.id}
+                                type="button"
+                                data-testid={`studio-template-card-${tpl.id}`}
+                                onClick={() => handleApplyStudioTemplate(tpl)}
+                                title={
+                                  tpl.isPremium
+                                    ? `${tpl.name} · ${coutureTooltip}`
+                                    : `${tpl.name} · Free template`
+                                }
+                                className={`h-[72px] sm:h-[86px] w-[166px] sm:w-[196px] shrink-0 rounded-2xl border border-dashed px-2 py-1.5 flex items-center gap-2 text-left transition-all active:scale-98 cursor-pointer group relative ${getStudioTemplateCardTone(
+                                  tpl.isPremium,
+                                  isDarkMode
+                                )}`}
+                              >
+                                {/* Live Miniature BouquetStage Preview */}
+                                <div className="relative w-12 h-[56px] sm:w-14 sm:h-[70px] shrink-0">
+                                  <div
+                                    className={`w-full h-full rounded-xl border overflow-hidden flex items-center justify-center pointer-events-none select-none ${
+                                      tpl.isPremium
+                                        ? isDarkMode
+                                          ? 'bg-[#352C29] border-[#C89B6E]/60'
+                                          : 'bg-[#FAF4EE] border-[#D8B48A]'
+                                        : isDarkMode
+                                        ? 'bg-[#352C29] border-[#5E4E49]/80'
+                                        : 'bg-[#FAF4EE] border-[#E5D5C5]'
+                                    }`}
+                                  >
+                                    <BouquetStage
+                                      isPreviewMode={true}
+                                      isDarkMode={isDarkMode}
+                                      snapshotOverride={tpl.snapshot}
+                                      instanceIdPrefix={`dock-tpl-${tpl.id.replace(/[^a-zA-Z0-9_-]/g, '')}-`}
+                                      isCardThumbnail={true}
+                                    />
+                                  </div>
+                                  {tpl.isPremium && (
+                                    <CoutureItemBadge
+                                      isDarkMode={isDarkMode}
+                                      title={coutureTooltip}
+                                    />
+                                  )}
+                                </div>
+
+                                {/* Stationery Typography */}
+                                <div className="min-w-0 flex-1 space-y-0.5">
+                                  <div
+                                    className="text-[14px] sm:text-[15px] font-semibold leading-tight truncate"
+                                    style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
+                                  >
+                                    {tpl.name}
+                                  </div>
+                                  {tpl.subtitle && (
+                                    <p
+                                      className={`text-[10px] sm:text-[10.5px] leading-snug line-clamp-2 ${
+                                        isDarkMode ? 'text-[#C8B6AC]' : 'text-[#7D6B60]'
+                                      }`}
+                                    >
+                                      {tpl.subtitle}
+                                    </p>
+                                  )}
+                                </div>
+                              </button>
+                            );
+                          })
+                        )}
+                      </>
+                    )}
+
                     {/* CATEGORY 1: WRAPPERS (Architectural Wrapper Designs with Couture Badge) */}
                     {mobileCategory === 'wrapping' && (
                       <>
@@ -5503,12 +5768,11 @@ export default function App() {
                             >
                               <div className="relative w-13 h-13 sm:w-16 sm:h-16">
                                 <div
-                                  className={`w-full h-full rounded-full border flex items-center justify-center relative overflow-hidden transition-all group-active:scale-95 ${isSelected
-                                    ? 'border-[#B4846C] ring-2 ring-[#B4846C]/30 bg-white dark:bg-[#292524] shadow-xs'
-                                    : isDarkMode
-                                      ? 'bg-[#292524] border-stone-700 group-hover:border-[#B4846C]'
-                                      : 'bg-stone-50/70 border-stone-200/90 group-hover:border-[#B4846C]'
-                                    }`}
+                                  className={`w-full h-full rounded-full border flex items-center justify-center relative overflow-hidden transition-all group-active:scale-95 ${getStudioAssetCircleTone(
+                                    isPremWrap,
+                                    isSelected,
+                                    isDarkMode
+                                  )}`}
                                 >
                                   <MiniWrapConeSVG
                                     styleType={ws.id}
@@ -5551,10 +5815,11 @@ export default function App() {
                           >
                             <div className="relative w-13 h-13 sm:w-16 sm:h-16">
                               <div
-                                className={`w-full h-full rounded-full border flex items-center justify-center relative overflow-hidden transition-all group-active:scale-95 ${isDarkMode
-                                  ? 'bg-[#292524] border-stone-700 group-hover:border-[#B4846C]'
-                                  : 'bg-stone-50/70 border-stone-200/90 group-hover:border-[#B4846C]'
-                                  }`}
+                                className={`w-full h-full rounded-full border flex items-center justify-center relative overflow-hidden transition-all group-active:scale-95 ${getStudioAssetCircleTone(
+                                  isPremFlower,
+                                  false,
+                                  isDarkMode
+                                )}`}
                               >
                                 <svg viewBox="-55 -62 110 124" className="w-10 h-10 sm:w-12 sm:h-12">
                                   <FlowerRenderer
@@ -5597,10 +5862,11 @@ export default function App() {
                           >
                             <div className="relative w-13 h-13 sm:w-16 sm:h-16">
                               <div
-                                className={`w-full h-full rounded-full border flex items-center justify-center relative overflow-hidden transition-all group-active:scale-95 ${isDarkMode
-                                  ? 'bg-[#292524] border-stone-700 group-hover:border-[#B4846C]'
-                                  : 'bg-stone-50/70 border-stone-200/90 group-hover:border-[#B4846C]'
-                                  }`}
+                                className={`w-full h-full rounded-full border flex items-center justify-center relative overflow-hidden transition-all group-active:scale-95 ${getStudioAssetCircleTone(
+                                  isPremFiller,
+                                  false,
+                                  isDarkMode
+                                )}`}
                               >
                                 <svg viewBox="-55 -68 110 135" className="w-10 h-10 sm:w-12 sm:h-12">
                                   <FlowerRenderer
@@ -5643,10 +5909,11 @@ export default function App() {
                           >
                             <div className="relative w-13 h-13 sm:w-16 sm:h-16">
                               <div
-                                className={`w-full h-full rounded-full border flex items-center justify-center relative overflow-hidden transition-all group-active:scale-95 ${isDarkMode
-                                  ? 'bg-[#292524] border-stone-700 group-hover:border-[#B4846C]'
-                                  : 'bg-stone-50/70 border-stone-200/90 group-hover:border-[#B4846C]'
-                                  }`}
+                                className={`w-full h-full rounded-full border flex items-center justify-center relative overflow-hidden transition-all group-active:scale-95 ${getStudioAssetCircleTone(
+                                  isPremOther,
+                                  false,
+                                  isDarkMode
+                                )}`}
                               >
                                 <svg viewBox="-55 -62 110 124" className="w-10 h-10 sm:w-12 sm:h-12">
                                   <FlowerRenderer
@@ -5689,10 +5956,11 @@ export default function App() {
                           >
                             <div className="relative w-13 h-13 sm:w-16 sm:h-16">
                               <div
-                                className={`w-full h-full rounded-full border flex items-center justify-center relative overflow-hidden transition-all group-active:scale-95 ${isDarkMode
-                                  ? 'bg-[#292524] border-stone-700 group-hover:border-[#B4846C]'
-                                  : 'bg-stone-50/70 border-stone-200/90 group-hover:border-[#B4846C]'
-                                  }`}
+                                className={`w-full h-full rounded-full border flex items-center justify-center relative overflow-hidden transition-all group-active:scale-95 ${getStudioAssetCircleTone(
+                                  isPremSeasonal,
+                                  false,
+                                  isDarkMode
+                                )}`}
                               >
                                 <svg viewBox="-55 -62 110 124" className="w-10 h-10 sm:w-12 sm:h-12">
                                   <FlowerRenderer
@@ -5777,12 +6045,11 @@ export default function App() {
                             >
                               <div className="relative w-13 h-13 sm:w-16 sm:h-16">
                                 <div
-                                  className={`w-full h-full rounded-full border flex items-center justify-center relative overflow-hidden transition-all group-active:scale-95 ${isSelected
-                                    ? 'border-[#B4846C] ring-2 ring-[#B4846C]/30 bg-white dark:bg-[#292524] shadow-xs'
-                                    : isDarkMode
-                                      ? 'bg-[#292524] border-stone-700 group-hover:border-[#B4846C]'
-                                      : 'bg-stone-50/70 border-stone-200/90 group-hover:border-[#B4846C]'
-                                    }`}
+                                  className={`w-full h-full rounded-full border flex items-center justify-center relative overflow-hidden transition-all group-active:scale-95 ${getStudioAssetCircleTone(
+                                    isPremPhoto,
+                                    isSelected,
+                                    isDarkMode
+                                  )}`}
                                 >
                                   <MiniPhotoFrameSVG
                                     styleType={pf.id}
@@ -5824,12 +6091,11 @@ export default function App() {
                             >
                               <div className="relative w-13 h-13 sm:w-16 sm:h-16">
                                 <div
-                                  className={`w-full h-full rounded-full border flex items-center justify-center relative overflow-hidden transition-all group-active:scale-95 ${isSelected
-                                    ? 'border-[#B4846C] ring-2 ring-[#B4846C]/30 bg-white dark:bg-[#292524] shadow-xs'
-                                    : isDarkMode
-                                      ? 'bg-[#292524] border-stone-700 group-hover:border-[#B4846C]'
-                                      : 'bg-stone-50/70 border-stone-200/90 group-hover:border-[#B4846C]'
-                                    }`}
+                                  className={`w-full h-full rounded-full border flex items-center justify-center relative overflow-hidden transition-all group-active:scale-95 ${getStudioAssetCircleTone(
+                                    isPremRibbon,
+                                    isSelected,
+                                    isDarkMode
+                                  )}`}
                                 >
                                   <MiniRibbonBowSVG hex={rs.defaultHex} styleType={rs.id} />
                                 </div>
@@ -5867,12 +6133,11 @@ export default function App() {
                             >
                               <div className="relative w-13 h-13 sm:w-16 sm:h-16">
                                 <div
-                                  className={`w-full h-full rounded-full border flex items-center justify-center relative overflow-hidden transition-all group-active:scale-95 ${isSelected
-                                    ? 'border-[#B4846C] ring-2 ring-[#B4846C]/30 bg-white dark:bg-[#292524] shadow-xs'
-                                    : isDarkMode
-                                      ? 'bg-[#292524] border-stone-700 group-hover:border-[#B4846C]'
-                                      : 'bg-stone-50/70 border-stone-200/90 group-hover:border-[#B4846C]'
-                                    }`}
+                                  className={`w-full h-full rounded-full border flex items-center justify-center relative overflow-hidden transition-all group-active:scale-95 ${getStudioAssetCircleTone(
+                                    isPremEnv,
+                                    isSelected,
+                                    isDarkMode
+                                  )}`}
                                 >
                                   <MiniEnvironmentSVG env={env.id as CanvasEnvironment} />
                                 </div>
@@ -6047,12 +6312,11 @@ export default function App() {
                             >
                               <div className="relative w-13 h-13 sm:w-16 sm:h-16">
                                 <div
-                                  className={`w-full h-full rounded-full border flex items-center justify-center relative overflow-hidden transition-all group-active:scale-95 ${isSelected
-                                    ? 'border-[#B4846C] ring-2 ring-[#B4846C]/30 bg-white dark:bg-[#292524] shadow-xs'
-                                    : isDarkMode
-                                      ? 'bg-[#292524] border-stone-700 group-hover:border-[#B4846C]'
-                                      : 'bg-stone-50/70 border-stone-200/90 group-hover:border-[#B4846C]'
-                                    }`}
+                                  className={`w-full h-full rounded-full border flex items-center justify-center relative overflow-hidden transition-all group-active:scale-95 ${getStudioAssetCircleTone(
+                                    isPremVoice,
+                                    isSelected,
+                                    isDarkMode
+                                  )}`}
                                 >
                                   <MiniVoiceKeepsakeSVG
                                     styleType={vk.id}
@@ -6177,12 +6441,31 @@ export default function App() {
 
                 {/* Drawer Navigation Tabs */}
                 <div
-                  className={`grid grid-cols-3 gap-1 p-1.5 border-b shrink-0 ${isDarkMode
+                  className={`grid grid-cols-4 gap-1 p-1.5 border-b shrink-0 ${isDarkMode
                     ? 'bg-[#1E1C1A] border-stone-800'
                     : 'bg-[#F5F3EF] border-stone-200'
                     }`}
                   role="tablist"
                 >
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={activeTab === 'templates'}
+                    onClick={() => {
+                      setActiveTab('templates');
+                      if (drawerState === 'collapsed') setDrawerState('peek');
+                    }}
+                    className={`py-2 px-2 rounded-xl text-xs font-medium flex items-center justify-center gap-1 transition ${activeTab === 'templates'
+                      ? isDarkMode
+                        ? 'bg-[#292524] border border-stone-700 text-stone-100 shadow-sm'
+                        : 'bg-white border border-stone-200 text-[#1C1917] shadow-sm'
+                      : isDarkMode
+                        ? 'text-stone-400 hover:text-stone-100'
+                        : 'text-stone-600 hover:text-[#1C1917]'
+                      }`}
+                  >
+                    <span className="truncate">Templates</span>
+                  </button>
                   <button
                     type="button"
                     role="tab"
@@ -6250,6 +6533,71 @@ export default function App() {
                   className={`flex-1 overflow-y-auto p-3 sm:p-4 pb-8 space-y-4 ${drawerState === 'collapsed' ? 'hidden lg:block' : 'block'
                     }`}
                 >
+                  {/* TAB 0: TEMPLATES PALETTE */}
+                  {activeTab === 'templates' && (
+                    <div className="space-y-3">
+                      <h2 className="text-xs font-semibold text-stone-700 dark:text-stone-300">
+                        Curated Templates
+                      </h2>
+                      <div className="grid grid-cols-1 gap-2.5">
+                        {studioTemplates.map((tpl) => {
+                          const coutureTooltip =
+                            tpl.premiumAssetLabels.length > 0
+                              ? `Couture template (${tpl.premiumAssetLabels.join(', ')}) — free to try`
+                              : 'Couture template (free to try)';
+                          return (
+                            <button
+                              key={tpl.id}
+                              type="button"
+                              onClick={() => handleApplyStudioTemplate(tpl)}
+                              className={`w-full rounded-2xl border border-dashed p-2.5 flex items-center gap-3 text-left transition cursor-pointer ${getStudioTemplateCardTone(
+                                tpl.isPremium,
+                                isDarkMode
+                              )}`}
+                            >
+                              <div className="relative w-16 h-20 shrink-0">
+                                <div
+                                  className={`w-full h-full rounded-xl border overflow-hidden flex items-center justify-center pointer-events-none ${
+                                    isDarkMode
+                                      ? 'bg-[#2B2321] border-[#5E4E49]/80'
+                                      : 'bg-[#FAF4EE] border-[#E5D5C5]'
+                                  }`}
+                                >
+                                  <BouquetStage
+                                    isPreviewMode={true}
+                                    isDarkMode={isDarkMode}
+                                    snapshotOverride={tpl.snapshot}
+                                    instanceIdPrefix={`side-tpl-${tpl.id.replace(/[^a-zA-Z0-9_-]/g, '')}-`}
+                                    isCardThumbnail={true}
+                                  />
+                                </div>
+                                {tpl.isPremium && (
+                                  <CoutureItemBadge
+                                    isDarkMode={isDarkMode}
+                                    title={coutureTooltip}
+                                  />
+                                )}
+                              </div>
+                              <div className="min-w-0 flex-1 space-y-0.5">
+                                <div
+                                  className="text-base font-semibold truncate"
+                                  style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
+                                >
+                                  {tpl.name}
+                                </div>
+                                {tpl.subtitle && (
+                                  <p className="text-[11px] opacity-75 line-clamp-2">
+                                    {tpl.subtitle}
+                                  </p>
+                                )}
+                              </div>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+
                   {/* TAB 1: FLOWER PALETTE */}
                   {activeTab === 'flowers' && (
                     <div className="space-y-4">

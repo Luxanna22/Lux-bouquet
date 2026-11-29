@@ -1584,12 +1584,19 @@ const STUDIO_CATALOG_CATEGORIES_SERVER = [
 ];
 const FORBIDDEN_CATALOG_KEYS_SERVER = new Set(['__proto__', 'constructor', 'prototype']);
 const VALID_CATALOG_ID_REGEX_SERVER = /^[a-zA-Z0-9_-]{1,48}$/;
+const VALID_TEMPLATE_ID_REGEX_SERVER = /^[a-zA-Z0-9_-]{2,48}$/;
+const VALID_HEX_COLOR_REGEX_SERVER = /^#[0-9a-fA-F]{6}$/;
+const VALID_COMPACT_PAYLOAD_REGEX_SERVER = /^[#a-zA-Z0-9_~.&=*!@+/-]{4,16000}$/;
+const MAX_CUSTOM_TEMPLATES_SERVER = 40;
 
 export function sanitizeStudioCatalogConfigServer(raw) {
   const result = {
     order: {},
     hidden: {},
     premiumOverrides: {},
+    customTemplates: [],
+    hiddenTemplates: [],
+    templateOrder: [],
   };
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
     return result;
@@ -1657,6 +1664,86 @@ export function sanitizeStudioCatalogConfigServer(raw) {
         count += 1;
       }
       if (count > 0) result.premiumOverrides[cat] = cleanedMap;
+    }
+  }
+
+  if (Array.isArray(raw.customTemplates)) {
+    const seenIds = new Set();
+    for (const entry of raw.customTemplates) {
+      if (result.customTemplates.length >= MAX_CUSTOM_TEMPLATES_SERVER) break;
+      if (!entry || typeof entry !== 'object' || Array.isArray(entry)) continue;
+      const id = typeof entry.id === 'string' ? entry.id.trim() : '';
+      if (
+        !id ||
+        FORBIDDEN_CATALOG_KEYS_SERVER.has(id) ||
+        !VALID_TEMPLATE_ID_REGEX_SERVER.test(id) ||
+        seenIds.has(id)
+      ) {
+        continue;
+      }
+      const name = typeof entry.name === 'string' ? entry.name.trim().slice(0, 48) : '';
+      if (!name) continue;
+      const subtitle =
+        typeof entry.subtitle === 'string' ? entry.subtitle.trim().slice(0, 90) : '';
+      const rawBadge = typeof entry.badgeColor === 'string' ? entry.badgeColor.trim() : '';
+      const badgeColor = VALID_HEX_COLOR_REGEX_SERVER.test(rawBadge) ? rawBadge : '#B4846C';
+      const compactPayload =
+        typeof entry.compactPayload === 'string' ? entry.compactPayload.trim() : '';
+      if (
+        compactPayload.length < 4 ||
+        compactPayload.length > 16000 ||
+        !VALID_COMPACT_PAYLOAD_REGEX_SERVER.test(compactPayload)
+      ) {
+        continue;
+      }
+      seenIds.add(id);
+      const cleanedTpl = {
+        id,
+        name,
+        subtitle,
+        badgeColor,
+        compactPayload,
+      };
+      if (typeof entry.createdAt === 'string' && entry.createdAt.trim().length > 0) {
+        cleanedTpl.createdAt = entry.createdAt.trim().slice(0, 64);
+      }
+      result.customTemplates.push(cleanedTpl);
+    }
+  }
+
+  if (Array.isArray(raw.hiddenTemplates)) {
+    const seen = new Set();
+    for (const rawId of raw.hiddenTemplates.slice(0, 120)) {
+      if (typeof rawId !== 'string') continue;
+      const id = rawId.trim();
+      if (
+        !id ||
+        FORBIDDEN_CATALOG_KEYS_SERVER.has(id) ||
+        !VALID_TEMPLATE_ID_REGEX_SERVER.test(id) ||
+        seen.has(id)
+      ) {
+        continue;
+      }
+      seen.add(id);
+      result.hiddenTemplates.push(id);
+    }
+  }
+
+  if (Array.isArray(raw.templateOrder)) {
+    const seen = new Set();
+    for (const rawId of raw.templateOrder.slice(0, 120)) {
+      if (typeof rawId !== 'string') continue;
+      const id = rawId.trim();
+      if (
+        !id ||
+        FORBIDDEN_CATALOG_KEYS_SERVER.has(id) ||
+        !VALID_TEMPLATE_ID_REGEX_SERVER.test(id) ||
+        seen.has(id)
+      ) {
+        continue;
+      }
+      seen.add(id);
+      result.templateOrder.push(id);
     }
   }
 

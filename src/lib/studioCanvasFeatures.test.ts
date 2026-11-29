@@ -23,12 +23,16 @@ import {
   WRAPPER_CATALOG,
   RIBBON_STYLE_CATALOG,
   VOICE_KEEPSAKE_CATALOG,
+  STARTER_TEMPLATES,
   DEFAULT_BOUQUET_POSE,
   getEffectiveItemPlane,
   doBouquetItemsVisuallyOverlap,
   FlowerType,
   VoiceKeepsakeStyle,
 } from '../types/bouquet';
+import { renderToStaticMarkup } from 'react-dom/server';
+import React from 'react';
+import { FlowerRenderer } from '../components/flowers/FlowerRenderer';
 import {
   getActiveSeasonalEvent,
   isSeasonalCategoryAvailable,
@@ -40,6 +44,7 @@ import {
   isRibbonPremium,
   isEnvironmentPremium,
   isVoiceStylePremium,
+  inspectBouquetPremiumUsage,
 } from './monetization';
 import {
   computeHandTiedStemGeometry,
@@ -60,12 +65,12 @@ import { checkRateLimit, resetRateLimitStoreForTests, sanitizeJsonValue, isSuspi
 // @ts-expect-error Shared ESM API couture guard module
 import { inspectCompactPayloadCoutureUsage } from '../../api/_lib/coutureGuard.js';
 
-test('PHOTO_FRAME_CATALOG (6), WRAPPER_CATALOG (21), ENVIRONMENT_CATALOG (19), VOICE_KEEPSAKE_CATALOG (10), and FLOWER_CATALOG (83) provide unique designs with Free-first ordering and 20 Others attachments', () => {
+test('PHOTO_FRAME_CATALOG (6), WRAPPER_CATALOG (21), ENVIRONMENT_CATALOG (19), VOICE_KEEPSAKE_CATALOG (10), and FLOWER_CATALOG (91) provide unique designs with Free-first ordering and 20 Others attachments', () => {
   assert.equal(PHOTO_FRAME_CATALOG.length, 6);
   assert.equal(WRAPPER_CATALOG.length, 21);
   assert.equal(ENVIRONMENT_CATALOG.length, 19);
   assert.equal(VOICE_KEEPSAKE_CATALOG.length, 10);
-  assert.equal(FLOWER_CATALOG.length, 83);
+  assert.equal(FLOWER_CATALOG.length, 91);
   const photoIds = new Set(PHOTO_FRAME_CATALOG.map((p) => p.id));
   const wrapIds = new Set(WRAPPER_CATALOG.map((w) => w.id));
   const envIds = new Set(ENVIRONMENT_CATALOG.map((e) => e.id));
@@ -75,7 +80,7 @@ test('PHOTO_FRAME_CATALOG (6), WRAPPER_CATALOG (21), ENVIRONMENT_CATALOG (19), V
   assert.equal(wrapIds.size, 21);
   assert.equal(envIds.size, 19);
   assert.equal(voiceIds.size, 10);
-  assert.equal(flowerIds.size, 83);
+  assert.equal(flowerIds.size, 91);
 
   const expectedVoiceStyles: VoiceKeepsakeStyle[] = [
     'mixtape',
@@ -141,7 +146,18 @@ test('PHOTO_FRAME_CATALOG (6), WRAPPER_CATALOG (21), ENVIRONMENT_CATALOG (19), V
   assert.equal(isFlowerPremium('glassOrnament'), true);
   assert.equal(isFlowerPremium('cinnamonStarAnise'), true);
 
-  // Verify Free-first ordering across Wrappers, Ribbons, Backgrounds, Others, and Seasonal
+  // Verify Free-first ordering across Focal Blooms, Fillers, Wrappers, Ribbons, Backgrounds, Others, and Seasonal
+  const focals = FLOWER_CATALOG.filter(
+    (f) => !f.isFoliage && !f.isFiller && !f.isOther && !f.isSeasonal
+  );
+  assert.equal(focals.length, 41);
+  const focalFlags = focals.map((f) => isFlowerPremium(f.type));
+  assert.deepEqual(focalFlags, [...focalFlags].sort((a, b) => Number(a) - Number(b)));
+  const fillers = FLOWER_CATALOG.filter(
+    (f) => Boolean(f.isFoliage || f.isFiller) && !f.isOther && !f.isSeasonal
+  );
+  const fillerFlags = fillers.map((f) => isFlowerPremium(f.type));
+  assert.deepEqual(fillerFlags, [...fillerFlags].sort((a, b) => Number(a) - Number(b)));
   const wrapFlags = WRAPPER_CATALOG.map((w) => isWrapPremium(w.id));
   assert.deepEqual(wrapFlags, [...wrapFlags].sort((a, b) => Number(a) - Number(b)));
   const ribbonFlags = RIBBON_STYLE_CATALOG.map((r) => isRibbonPremium(r.id));
@@ -152,6 +168,14 @@ test('PHOTO_FRAME_CATALOG (6), WRAPPER_CATALOG (21), ENVIRONMENT_CATALOG (19), V
   assert.deepEqual(othersFlags, [...othersFlags].sort((a, b) => Number(a) - Number(b)));
   const seasonalFlags = seasonals.map((s) => isFlowerPremium(s.type));
   assert.deepEqual(seasonalFlags, [...seasonalFlags].sort((a, b) => Number(a) - Number(b)));
+
+  // Verify 8 Philippine Botanicals & Upward Cup/Spire Flowers tier classification (5 Free + 3 Couture)
+  for (const freeBloom of ['sampaguita', 'ylangYlang', 'crocus', 'hyacinth', 'gladiolus'] as const) {
+    assert.equal(isFlowerPremium(freeBloom), false, `Expected '${freeBloom}' to be Free`);
+  }
+  for (const coutureBloom of ['walingWaling', 'medinilla', 'parrotTulip'] as const) {
+    assert.equal(isFlowerPremium(coutureBloom), true, `Expected '${coutureBloom}' to be Couture`);
+  }
 
   // Verify new Couture flowers and backgrounds
   assert.equal(isFlowerPremium('auroraGardenia'), true);
@@ -567,12 +591,12 @@ test('API securityGuard enforces sliding-window IP rate limiting, prototype-poll
 
 test('getLiveStudioCatalogCounts, buildLiveSchemaJsonLd sitelinks, and static SEO files stay synchronized with FLOWER_CATALOG', () => {
   const counts = getLiveStudioCatalogCounts();
-  assert.equal(counts.focalBloomCount, 33);
+  assert.equal(counts.focalBloomCount, 41);
   assert.equal(counts.fillerStemCount, 18);
-  assert.equal(counts.botanicalStemCount, 51);
+  assert.equal(counts.botanicalStemCount, 59);
   assert.equal(counts.otherAccentCount, 20);
   assert.equal(counts.seasonalCount, 12);
-  assert.equal(counts.totalCatalogCount, 83);
+  assert.equal(counts.totalCatalogCount, 91);
   assert.equal(counts.wrapperCount, 21);
   assert.equal(counts.ribbonCount, 12);
   assert.equal(counts.voiceKeepsakeCount, 10);
@@ -601,7 +625,7 @@ test('getLiveStudioCatalogCounts, buildLiveSchemaJsonLd sitelinks, and static SE
   assert.equal(sitelinks[1].name, 'Shared Creations');
   assert.equal(sitelinks[1].url, 'https://www.sendabouquet.online/garland');
 
-  // Verify static SEO files reflect the live botanicalStemCount (51) and have no stale 36/31 stem copy
+  // Verify static SEO files reflect the live botanicalStemCount (59) and have no stale 51/36/31 stem copy
   const rootDir = process.cwd();
   const indexHtml = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
   const sitemapXml = fs.readFileSync(path.join(rootDir, 'public/sitemap.xml'), 'utf8');
@@ -609,6 +633,7 @@ test('getLiveStudioCatalogCounts, buildLiveSchemaJsonLd sitelinks, and static SE
   const llmsTxt = fs.readFileSync(path.join(rootDir, 'public/llms.txt'), 'utf8');
 
   assert.ok(indexHtml.includes(`Arrange ${counts.botanicalStemCount} botanical stems`));
+  assert.ok(!indexHtml.includes('51 botanical'));
   assert.ok(!indexHtml.includes('36 botanical'));
   assert.ok(sitemapXml.includes(`Arrange ${counts.botanicalStemCount} botanical stems`));
   assert.ok(webmanifest.includes(`${counts.botanicalStemCount} botanical stems`));
@@ -1319,5 +1344,136 @@ test('Crepe Fan and other closed/wrapped styles never render the legacy exposed 
     'Crepe Fan flared lower skirt must reside in the front wrapper layer, not the back layer'
   );
 });
+
+test('all 8 Philippine botanicals & upward cup/spire flowers render SVG cleanly, round-trip via compact codec, and maintain Couture parity (plus Starter Templates @1..@6)', () => {
+  const newBotanicals = [
+    'sampaguita',
+    'ylangYlang',
+    'walingWaling',
+    'medinilla',
+    'crocus',
+    'hyacinth',
+    'gladiolus',
+    'parrotTulip',
+  ] as const;
+
+  const baseCard = {
+    to: 'Laya',
+    from: 'Mateo',
+    message: 'Gathered for you',
+    visibleOnStage: true,
+    theme: 'sealed' as const,
+    x: 410,
+    y: 525,
+    scale: 0.72,
+    rotation: 0,
+  };
+
+  for (const flowerType of newBotanicals) {
+    // 1. Verify SVG rendering & color reactivity + BotanicalStemGroup isolation
+    const svgWithStem = renderToStaticMarkup(
+      React.createElement(
+        'svg',
+        null,
+        React.createElement(FlowerRenderer, {
+          type: flowerType,
+          petalColor: '#123456',
+          centerColor: '#abcdef',
+          hideStem: false,
+          stemLength: 1,
+        })
+      )
+    );
+    assert.ok(svgWithStem.includes('#123456'), `Expected '${flowerType}' SVG to apply petalColor`);
+    assert.ok(svgWithStem.includes('#abcdef'), `Expected '${flowerType}' SVG to apply centerColor`);
+    assert.ok(
+      svgWithStem.includes('data-botanical-stem="true"'),
+      `Expected '${flowerType}' SVG to wrap stem in BotanicalStemGroup`
+    );
+
+    const svgHiddenStem = renderToStaticMarkup(
+      React.createElement(
+        'svg',
+        null,
+        React.createElement(FlowerRenderer, {
+          type: flowerType,
+          petalColor: '#123456',
+          centerColor: '#abcdef',
+          hideStem: true,
+        })
+      )
+    );
+    assert.equal(
+      svgHiddenStem.includes('data-botanical-stem="true"'),
+      false,
+      `Expected '${flowerType}' hideStem=true to omit lower stem while keeping petals`
+    );
+    assert.ok(svgHiddenStem.includes('#123456'));
+
+    // 2. Verify compact payload round-trip & client/server Couture parity
+    const meta = FLOWER_CATALOG.find((m) => m.type === flowerType)!;
+    assert.ok(meta, `Missing catalog entry for '${flowerType}'`);
+
+    const payload = encodeBouquetToCompactPayload(
+      {
+        items: [
+          {
+            id: `nb-${flowerType}`,
+            type: flowerType,
+            x: 296,
+            y: 274,
+            scale: 1.14,
+            rotation: -12,
+            flipX: false,
+            petalColor: meta.defaultPetalColor,
+            centerColor: meta.defaultCenterColor,
+          },
+        ],
+        wrapStyle: 'chalice',
+        wrapColor: '#EDE0F5',
+        ribbonColor: '#C084FC',
+        ribbonStyle: 'satin',
+        environment: 'studio',
+        card: baseCard,
+      },
+      true
+    );
+
+    const decoded = decodeBouquetFromHash(payload);
+    assert.ok(decoded, `Failed to decode compact payload for '${flowerType}'`);
+    assert.equal(decoded.items.length, 1);
+    assert.equal(decoded.items[0].type, flowerType);
+    assert.equal(decoded.items[0].petalColor.toLowerCase(), meta.defaultPetalColor.toLowerCase());
+    assert.equal(decoded.items[0].centerColor.toLowerCase(), meta.defaultCenterColor.toLowerCase());
+
+    const serverCheck = inspectCompactPayloadCoutureUsage(payload);
+    assert.equal(
+      serverCheck.isCouture,
+      isFlowerPremium(flowerType),
+      `Server/client Couture mismatch for '${flowerType}'`
+    );
+  }
+
+  // 3. Verify STARTER_TEMPLATES preserves indices 0..3 (@1..@4) and adds manilaGarden (Free) & royalArchipelago (Couture)
+  assert.deepEqual(
+    STARTER_TEMPLATES.slice(0, 4).map((t) => t.id),
+    ['birthday', 'anniversary', 'getWell', 'thankYou']
+  );
+  const manilaTpl = STARTER_TEMPLATES.find((t) => t.id === 'manilaGarden');
+  const royalTpl = STARTER_TEMPLATES.find((t) => t.id === 'royalArchipelago');
+  assert.ok(manilaTpl, 'Expected manilaGarden starter template');
+  assert.ok(royalTpl, 'Expected royalArchipelago starter template');
+
+  assert.equal(inspectBouquetPremiumUsage(manilaTpl.snapshot).isPremiumBouquet, false);
+  assert.equal(inspectBouquetPremiumUsage(royalTpl.snapshot).isPremiumBouquet, true);
+
+  const manilaPayload = encodeBouquetToCompactPayload(manilaTpl.snapshot, true);
+  const royalPayload = encodeBouquetToCompactPayload(royalTpl.snapshot, true);
+  assert.equal(inspectCompactPayloadCoutureUsage(manilaPayload).isCouture, false);
+  assert.equal(inspectCompactPayloadCoutureUsage(royalPayload).isCouture, true);
+  assert.equal(decodeBouquetFromHash(manilaPayload)?.items.length, manilaTpl.snapshot.items.length);
+  assert.equal(decodeBouquetFromHash(royalPayload)?.items.length, royalTpl.snapshot.items.length);
+});
+
 
 

@@ -16,9 +16,9 @@ export type SeoPageMode = 'landing' | 'studio' | 'garland' | 'gift' | 'admin';
 const CANONICAL_ORIGIN = 'https://www.sendabouquet.online';
 
 export interface LiveStudioCatalogCounts {
-  /** Focal blooms + botanical fillers/foliage (!isOther && !isSeasonal), currently 51 */
+  /** Focal blooms + botanical fillers/foliage (!isOther && !isSeasonal), currently 59 */
   botanicalStemCount: number;
-  /** Focal flower blooms (!isFoliage && !isFiller && !isOther && !isSeasonal), currently 33 */
+  /** Focal flower blooms (!isFoliage && !isFiller && !isOther && !isSeasonal), currently 41 */
   focalBloomCount: number;
   /** Botanical fillers & foliage, currently 18 */
   fillerStemCount: number;
@@ -26,9 +26,9 @@ export interface LiveStudioCatalogCounts {
   otherAccentCount: number;
   /** Seasonal catalog designs (isSeasonal), currently 12 */
   seasonalCount: number;
-  /** Total items in FLOWER_CATALOG, currently 83 */
+  /** Total items in FLOWER_CATALOG, currently 91 */
   totalCatalogCount: number;
-  /** Wrapper styles in WRAPPER_CATALOG, currently 12 */
+  /** Wrapper styles in WRAPPER_CATALOG, currently 21 */
   wrapperCount: number;
   /** Ribbon styles in RIBBON_STYLE_CATALOG, currently 12 */
   ribbonCount: number;
@@ -36,7 +36,7 @@ export interface LiveStudioCatalogCounts {
   voiceKeepsakeCount: number;
   /** Photo frames in PHOTO_FRAME_CATALOG, currently 6 */
   photoFrameCount: number;
-  /** Background environments in ENVIRONMENT_CATALOG, currently 14 */
+  /** Background environments in ENVIRONMENT_CATALOG, currently 19 */
   environmentCount: number;
 }
 

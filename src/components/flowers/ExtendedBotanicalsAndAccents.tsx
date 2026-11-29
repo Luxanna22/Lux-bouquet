@@ -1852,4 +1852,747 @@ export const SunbeamSuncatcherSVG: React.FC<FlowerSVGProps> = ({ petalColor, cen
   </g>
 );
 
+// ============================================================================
+// 8 PHILIPPINE HERITAGE BOTANICALS & UPWARD CUP / SPIRE FLOWERS
+// ============================================================================
+
+/** 84. Sampaguita Jasmine (Pure ivory double star-rosette nestled in emerald jasmine leaves & rising pearl buds) */
+export const SampaguitaSVG: React.FC<FlowerSVGProps> = ({ petalColor, centerColor, ...stemProps }) => {
+  const outerAngles = [0, 45, 90, 135, 180, 225, 270, 315];
+  const midAngles = [22.5, 67.5, 112.5, 157.5, 202.5, 247.5, 292.5, 337.5];
+  const innerAngles = [0, 60, 120, 180, 240, 300];
+  return (
+    <g>
+      <BotanicalStemGroup {...stemProps} originY={20}>
+        <path d="M0,20 Q-3,86 0,154" stroke="#15803d" strokeWidth="4.8" fill="none" strokeLinecap="round" />
+        <path d="M-2,74 C-28,64 -32,42 -12,48 C-4,52 -2,65 -2,74 Z" fill="#16a34a" />
+        <path d="M-4,68 Q-15,58 -20,50" stroke="#bbf7d0" strokeWidth="0.9" fill="none" strokeLinecap="round" opacity="0.7" />
+        <path d="M2,92 C28,82 32,60 12,66 C4,70 2,83 2,92 Z" fill="#15803d" />
+        <path d="M4,86 Q15,76 20,68" stroke="#bbf7d0" strokeWidth="0.9" fill="none" strokeLinecap="round" opacity="0.7" />
+      </BotanicalStemGroup>
+
+      {/* Glossy Emerald-Jade Jasmine Collar Leaves Framing Ivory Petals */}
+      {[
+        { x: -18, y: 8, rot: -52 },
+        { x: 18, y: 8, rot: 52 },
+        { x: 0, y: 16, rot: 180 },
+      ].map((lf, idx) => (
+        <g key={`smp-lf-${idx}`} transform={`translate(${lf.x}, ${lf.y}) rotate(${lf.rot})`}>
+          <path
+            d="M0,0 C-13,-10 -14,-30 0,-38 C14,-30 13,-10 0,0 Z"
+            fill={idx === 2 ? '#15803d' : '#059669'}
+            stroke="#064e3b"
+            strokeWidth="0.7"
+            strokeOpacity="0.45"
+          />
+          <path
+            d="M0,-3 L0,-33 M0,-14 L-6,-20 M0,-14 L6,-20 M0,-22 L-5,-27 M0,-22 L5,-27"
+            stroke="#a7f3d0"
+            strokeWidth="0.85"
+            fill="none"
+            strokeLinecap="round"
+            opacity="0.65"
+          />
+        </g>
+      ))}
+
+      {/* Twin Upward-Rising Unopened Pearl-White Sampaguita Buds */}
+      {[
+        { px: -10, py: -10, bx: -23, by: -36, rot: -26 },
+        { px: 10, py: -10, bx: 23, by: -34, rot: 26 },
+      ].map((bud, idx) => (
+        <g key={`smp-bud-${idx}`}>
+          <path
+            d={`M${bud.px},${bud.py} Q${bud.bx * 0.72},${bud.by * 0.68} ${bud.bx},${bud.by}`}
+            stroke="#16a34a"
+            strokeWidth="2.2"
+            fill="none"
+            strokeLinecap="round"
+          />
+          <g transform={`translate(${bud.bx}, ${bud.by}) rotate(${bud.rot})`}>
+            <ellipse
+              cx="0"
+              cy="-5"
+              rx="6"
+              ry="8.5"
+              fill={petalColor}
+              stroke="#d6d3d1"
+              strokeWidth="0.85"
+            />
+            <ellipse cx="0" cy="-3.5" rx="3.2" ry="5" fill={centerColor} opacity="0.55" />
+            <path
+              d="M-5,2 L-3,-4 L0,1 L3,-4 L5,2 Q0,5 -5,2 Z"
+              fill="#16a34a"
+            />
+          </g>
+        </g>
+      ))}
+
+      {/* Double Star-Shaped Arabian Jasmine Blossom */}
+      <g transform="translate(0, -3)">
+        {outerAngles.map((deg) => (
+          <path
+            key={`smp-out-${deg}`}
+            d="M0,0 C-10,-12 -11,-30 0,-35 C11,-30 10,-12 0,0 Z"
+            fill={petalColor}
+            stroke="#d6d3d1"
+            strokeWidth="0.85"
+            transform={`rotate(${deg})`}
+          />
+        ))}
+        {midAngles.map((deg) => (
+          <g key={`smp-mid-${deg}`} transform={`rotate(${deg})`}>
+            <path
+              d="M0,0 C-9,-10 -9.5,-24 0,-28 C9.5,-24 9,-10 0,0 Z"
+              fill={centerColor}
+              opacity="0.52"
+            />
+            <path
+              d="M0,0 C-8.5,-9 -9,-23 0,-26.5 C9,-23 8.5,-9 0,0 Z"
+              fill={petalColor}
+              stroke="#e7e5e4"
+              strokeWidth="0.8"
+            />
+          </g>
+        ))}
+        {innerAngles.map((deg) => (
+          <path
+            key={`smp-in-${deg}`}
+            d="M0,0 C-6.5,-7 -7,-16 0,-18.5 C7,-16 6.5,-7 0,0 Z"
+            fill={petalColor}
+            stroke={centerColor}
+            strokeWidth="0.9"
+            transform={`rotate(${deg + 15})`}
+          />
+        ))}
+        {/* Waxy Pearl Heart Swirl */}
+        <circle cx="0" cy="0" r="7.5" fill={centerColor} stroke="#eab308" strokeWidth="0.7" strokeOpacity="0.45" />
+        <path
+          d="M-3.5,-0.5 C-2,-4.5 4,-4 3.5,0.5 C3,4 -3,4 -3.8,0.8"
+          fill="none"
+          stroke="#d97706"
+          strokeWidth="1.2"
+          strokeLinecap="round"
+          opacity="0.55"
+        />
+        <circle cx="-1.5" cy="-1.5" r="2.2" fill="#ffffff" opacity="0.8" />
+      </g>
+    </g>
+  );
+};
+
+/** 85. Golden Ilang-Ilang (Graceful curving 6-petal perfume-tree ribbon star bloom with botanical veining) */
+export const YlangYlangSVG: React.FC<FlowerSVGProps> = ({ petalColor, centerColor, ...stemProps }) => {
+  const outerRibbonAngles = [-26, 94, 214];
+  const innerRibbonAngles = [34, 154, 274];
+  return (
+    <g>
+      <BotanicalStemGroup {...stemProps} originY={18}>
+        <path d="M0,18 Q-4,86 0,154" stroke="#3f6212" strokeWidth="4.8" fill="none" strokeLinecap="round" />
+        <path
+          d="M-2,72 C-26,64 -34,44 -18,40 C-8,44 -4,58 -2,72 Z"
+          fill="#16a34a"
+        />
+        <path d="M-3,67 Q-12,54 -17,44" stroke="#bef264" strokeWidth="0.9" fill="none" strokeLinecap="round" opacity="0.7" />
+      </BotanicalStemGroup>
+
+      {/* Subtle Tropical Companion Bud Cluster Rising Behind Crown */}
+      <g transform="translate(15, -34) rotate(22)">
+        <path d="M-15,28 Q-6,12 0,0" stroke="#4d7c0f" strokeWidth="2" fill="none" strokeLinecap="round" />
+        <path d="M0,0 C-4,-8 -3,-18 2,-22 C5,-16 4,-7 0,0 Z" fill={centerColor} opacity="0.88" />
+        <path d="M0,0 C4,-7 10,-14 14,-15 C11,-9 6,-3 0,0 Z" fill={petalColor} opacity="0.9" />
+      </g>
+
+      <g transform="translate(0, -3)">
+        {/* Back Whorl of 3 Undulating Ribbon-Lance Petals */}
+        {outerRibbonAngles.map((deg) => (
+          <g key={`yl-out-${deg}`} transform={`rotate(${deg})`}>
+            <path
+              d="M0,0 C-9,-13 -14,-31 -5,-45 C-2,-49 3,-47 4,-41 C9,-27 7,-12 0,0 Z"
+              fill={petalColor}
+              stroke={centerColor}
+              strokeWidth="0.95"
+              strokeOpacity="0.65"
+            />
+            <path
+              d="M0,-2 C-5,-11 -7,-22 -3,-31 C1,-22 3,-11 0,-2 Z"
+              fill={centerColor}
+              opacity="0.35"
+            />
+            <path
+              d="M0,-3 C-3,-16 -5,-30 -2,-43"
+              stroke="#ca8a04"
+              strokeWidth="0.85"
+              fill="none"
+              strokeLinecap="round"
+              opacity="0.55"
+            />
+          </g>
+        ))}
+
+        {/* Front Whorl of 3 Sweeping S-Curved Ribbon Petals with Tri-Veining */}
+        {innerRibbonAngles.map((deg) => (
+          <g key={`yl-in-${deg}`} transform={`rotate(${deg})`}>
+            <path
+              d="M0,0 C-11,-12 -8,-33 4,-46 C7,-49 9,-45 7,-38 C3,-25 9,-11 0,0 Z"
+              fill={petalColor}
+              stroke="#fef9c3"
+              strokeWidth="0.95"
+            />
+            <path
+              d="M0,-2 C-4,-15 -2,-29 5,-42 M-2,-7 C-6,-17 -5,-27 1,-36 M2,-7 C1,-17 3,-26 5,-34"
+              stroke={centerColor}
+              strokeWidth="0.9"
+              fill="none"
+              strokeLinecap="round"
+              opacity="0.75"
+            />
+          </g>
+        ))}
+
+        {/* Warm Amber-Rose Perfume Throat & Pyramidal Stamen Cushion */}
+        <circle cx="0" cy="0" r="8.5" fill="#d97706" opacity="0.38" />
+        <circle cx="0" cy="0" r="6.2" fill={centerColor} stroke="#fef9c3" strokeWidth="0.9" />
+        {[0, 60, 120, 180, 240, 300].map((deg) => (
+          <circle
+            key={`yl-st-${deg}`}
+            cx="0"
+            cy="-3.6"
+            r="1.3"
+            fill="#fef08a"
+            transform={`rotate(${deg})`}
+          />
+        ))}
+        <circle cx="0" cy="0" r="2.2" fill="#b45309" opacity="0.7" />
+      </g>
+    </g>
+  );
+};
+
+/** 86. Waling-Waling Orchid (Couture Mindanao Vanda queen with tessellated lower sepals & sculpted golden lip) */
+export const WalingWalingSVG: React.FC<FlowerSVGProps> = ({ petalColor, centerColor, ...stemProps }) => (
+  <g>
+    <BotanicalStemGroup {...stemProps} originY={24}>
+      <path d="M0,156 Q-4,90 0,24" stroke="#14532d" strokeWidth="5.2" fill="none" strokeLinecap="round" />
+      {/* Channeled Vanda Strap Leaf */}
+      <path d="M-2,96 C-30,78 -36,52 -20,44 C-10,56 -4,76 -2,96 Z" fill="#065f46" />
+      <path d="M-4,88 Q-14,70 -19,50" stroke="#86efac" strokeWidth="0.9" fill="none" opacity="0.6" />
+    </BotanicalStemGroup>
+
+    {/* Upper Arching Pedicel & Unopened Couture Vanda Bud */}
+    <path d="M0,24 C-3,-4 4,-32 14,-54" stroke="#15803d" strokeWidth="3.8" fill="none" strokeLinecap="round" />
+    <g transform="translate(15, -55) rotate(18)">
+      <ellipse cx="0" cy="-4" rx="6.5" ry="9.5" fill={petalColor} stroke="#fde68a" strokeWidth="1" />
+      <path d="M0,5 L0,-11" stroke={centerColor} strokeWidth="1" opacity="0.65" />
+    </g>
+
+    {/* Regal Broad-Petaled Mindanao Vanda Blossom */}
+    <g transform="translate(0, -2)">
+      {/* Lower Pair of Broad Tessellated Lateral Sepals */}
+      {[-1, 1].map((dir) => (
+        <g key={`ww-low-${dir}`} transform={`scale(${dir}, 1)`}>
+          <path
+            d="M2,3 C8,2 34,0 38,17 C41,31 24,41 10,36 C1,33 -2,16 2,3 Z"
+            fill={petalColor}
+            stroke="#fde68a"
+            strokeWidth="1.1"
+          />
+          <path
+            d="M3,5 C9,4 32,3 35,17 C37,29 23,38 11,34 C3,31 0,16 3,5 Z"
+            fill={centerColor}
+            opacity="0.54"
+          />
+          <path
+            d="M4,6 C10,6 26,8 30,19 C32,27 21,33 12,30 C5,27 2,16 4,6 Z"
+            fill="#f59e0b"
+            opacity="0.28"
+          />
+          {/* Authentic Mindanao Tessellated Grid Markings */}
+          <g stroke={centerColor} strokeWidth="1.05" fill="none" opacity="0.82">
+            <path d="M4,6 Q18,12 34,18" />
+            <path d="M4,7 Q16,19 30,29" />
+            <path d="M3,8 Q11,23 18,35" />
+            <path d="M12,6 Q11,16 7,24" />
+            <path d="M20,8 Q19,20 13,32" />
+            <path d="M28,12 Q27,24 21,35" />
+          </g>
+          <g stroke="#fde68a" strokeWidth="0.65" fill="none" opacity="0.65">
+            <path d="M16,7 Q15,18 10,28" />
+            <path d="M24,10 Q23,22 17,34" />
+          </g>
+        </g>
+      ))}
+
+      {/* Upper Dorsal Sepal */}
+      <path
+        d="M0,0 C-21,-10 -24,-39 0,-44 C24,-39 21,-10 0,0 Z"
+        fill={petalColor}
+        stroke="#fffdf9"
+        strokeWidth="1.15"
+      />
+      <path
+        d="M0,-4 L0,-37 M0,-10 Q-9,-22 -11,-33 M0,-10 Q9,-22 11,-33"
+        stroke={centerColor}
+        strokeWidth="0.9"
+        fill="none"
+        opacity="0.42"
+      />
+
+      {/* Broad Overlapping Upper Winged Lateral Petals */}
+      {[-1, 1].map((dir) => (
+        <g key={`ww-up-${dir}`} transform={`scale(${dir}, 1)`}>
+          <path
+            d="M2,0 C10,-22 36,-28 40,-8 C43,9 24,14 2,2 Z"
+            fill={petalColor}
+            stroke="#fffdf9"
+            strokeWidth="1.15"
+          />
+          <path
+            d="M5,-1 Q21,-13 35,-9 M5,0 Q22,-4 34,2"
+            stroke={centerColor}
+            strokeWidth="0.85"
+            fill="none"
+            opacity="0.4"
+          />
+          {/* Fine Throat Speckles */}
+          <circle cx="11" cy="-3" r="1.2" fill="#f59e0b" />
+          <circle cx="15" cy="1" r="1.1" fill={centerColor} />
+          <circle cx="16" cy="-5" r="1.1" fill={centerColor} />
+        </g>
+      ))}
+
+      {/* Sculpted Couture Golden-Bronze Lip Column */}
+      <path
+        d="M0,2 C-11,4 -12,20 0,24 C12,20 11,4 0,2 Z"
+        fill="#f59e0b"
+        stroke="#fffdf9"
+        strokeWidth="1"
+      />
+      <path
+        d="M-3.5,6 L-3.5,18 M0,5 L0,20 M3.5,6 L3.5,18"
+        stroke={centerColor}
+        strokeWidth="1.2"
+        strokeLinecap="round"
+      />
+      <ellipse cx="0" cy="2" rx="5.2" ry="4.2" fill="#fffdf9" stroke="#f59e0b" strokeWidth="1" />
+      {/* 24k Couture Dew Glint */}
+      <path d="M-28,-30 L-26.8,-26.5 L-23.3,-25.3 L-26.8,-24.1 L-28,-20.6 L-29.2,-24.1 L-32.7,-25.3 L-29.2,-26.5 Z" fill="#fde68a" />
+    </g>
+  </g>
+);
+
+/** 87. Kapa-Kapa / Medinilla magnifica (Couture rosy-coral tiered bracts framing pearl-pink botanical florets) */
+export const MedinillaSVG: React.FC<FlowerSVGProps> = ({ petalColor, centerColor, ...stemProps }) => {
+  const florets = [
+    { x: 0, y: -16, r: 4.8 },
+    { x: -10, y: -11, r: 4.4 },
+    { x: 10, y: -11, r: 4.4 },
+    { x: -15, y: -1, r: 4.2 },
+    { x: 0, y: -3, r: 5.0 },
+    { x: 15, y: -1, r: 4.2 },
+    { x: -9, y: 9, r: 4.5 },
+    { x: 9, y: 9, r: 4.5 },
+    { x: 0, y: 17, r: 4.3 },
+    { x: -5, y: 24, r: 3.5 },
+    { x: 5, y: 24, r: 3.5 },
+  ];
+  return (
+    <g>
+      <BotanicalStemGroup {...stemProps} originY={24}>
+        <path d="M0,156 Q-2,90 0,24" stroke="#14532d" strokeWidth="5.8" fill="none" strokeLinecap="round" />
+      </BotanicalStemGroup>
+
+      {/* Bold Leathery Opposite Medinilla Leaves with Palmate Ivory Veining */}
+      {[-1, 1].map((dir) => (
+        <g key={`med-lf-${dir}`} transform={`scale(${dir}, 1) translate(6, 18) rotate(48)`}>
+          <path
+            d="M0,0 C-14,-10 -15,-34 0,-44 C15,-34 14,-10 0,0 Z"
+            fill="#065f46"
+            stroke="#064e3b"
+            strokeWidth="0.9"
+          />
+          <path
+            d="M0,-2 L0,-40 M0,-4 C-8,-14 -9,-28 -2,-38 M0,-4 C8,-14 9,-28 2,-38"
+            stroke="#a7f3d0"
+            strokeWidth="0.95"
+            fill="none"
+            opacity="0.7"
+          />
+        </g>
+      ))}
+
+      {/* Coral Peduncle Axis */}
+      <line x1="0" y1="-42" x2="0" y2="24" stroke={petalColor} strokeWidth="3.2" strokeLinecap="round" />
+
+      {/* Upper Crown of Sculptural Concave Rosy-Coral Bracts ('Kapa-Kapa' Capes) */}
+      {[-1, 1].map((dir) => (
+        <g key={`med-br-out-${dir}`} transform={`scale(${dir}, 1)`}>
+          <path
+            d="M0,-32 C16,-36 38,-22 34,-2 C24,-8 12,-14 0,-18 Z"
+            fill={petalColor}
+            stroke={centerColor}
+            strokeWidth="1.05"
+          />
+          <path
+            d="M4,-28 Q20,-24 30,-8 M3,-23 Q16,-19 24,-8"
+            stroke="#fff1f2"
+            strokeWidth="0.85"
+            fill="none"
+            opacity="0.65"
+          />
+          {/* Inner Upper Hood Bracts */}
+          <path
+            d="M0,-42 C12,-44 24,-30 18,-14 C10,-20 5,-25 0,-28 Z"
+            fill={petalColor}
+            stroke="#fff1f2"
+            strokeWidth="1"
+          />
+          {/* Mid-Tier Cupped Lateral Bract */}
+          <path
+            d="M2,-14 C18,-14 30,2 22,18 C14,10 8,2 2,-4 Z"
+            fill={petalColor}
+            opacity="0.92"
+            stroke={centerColor}
+            strokeWidth="0.95"
+          />
+        </g>
+      ))}
+
+      {/* Clustered Pearl-Pink Botanical Florets & Golden-Violet Claw Stamens */}
+      {florets.map((fl, idx) => (
+        <g key={`med-fl-${idx}`} transform={`translate(${fl.x}, ${fl.y})`}>
+          <line x1="0" y1="-5" x2="0" y2="0" stroke={petalColor} strokeWidth="1.2" />
+          {[0, 72, 144, 216, 288].map((deg) => (
+            <ellipse
+              key={deg}
+              cx="0"
+              cy={-fl.r * 0.85}
+              rx={fl.r * 0.52}
+              ry={fl.r * 0.82}
+              fill={idx % 3 === 0 ? '#fff1f2' : petalColor}
+              stroke="#fffdf9"
+              strokeWidth="0.65"
+              transform={`rotate(${deg})`}
+            />
+          ))}
+          <circle cx="0" cy="0" r={fl.r * 0.48} fill={centerColor} />
+          <circle cx="0" cy="0" r={fl.r * 0.22} fill="#9333ea" opacity="0.75" />
+        </g>
+      ))}
+      {/* Crown Bud Finial */}
+      <ellipse cx="0" cy="-43" rx="4.5" ry="6.5" fill={petalColor} stroke={centerColor} strokeWidth="1" />
+    </g>
+  );
+};
+
+/** 88. Spring Crocus (Upward-cupping chalice goblet with rich saffron-gold upright stigma & silver-striped grass leaves) */
+export const CrocusSVG: React.FC<FlowerSVGProps> = ({ petalColor, centerColor, ...stemProps }) => (
+  <g>
+    <BotanicalStemGroup {...stemProps} originY={22}>
+      <path d="M0,22 Q2,88 0,156" stroke="#16a34a" strokeWidth="5.2" fill="none" strokeLinecap="round" />
+      {/* Slender Clasping Grass-Like Crocus Leaves with Silvery Mid-Stripe */}
+      <path d="M-2,138 C-26,92 -28,42 -12,12 C-14,56 -9,98 -2,138 Z" fill="#15803d" />
+      <path d="M-4,126 C-19,88 -21,48 -12,18" stroke="#dcfce7" strokeWidth="1.1" fill="none" opacity="0.8" />
+      <path d="M2,140 C26,94 28,44 12,14 C14,58 9,100 2,140 Z" fill="#16a34a" />
+      <path d="M4,128 C19,90 21,50 12,20" stroke="#dcfce7" strokeWidth="1.1" fill="none" opacity="0.8" />
+      <path d="M-1,122 C-15,82 -16,44 -6,18 C-7,54 -4,92 -1,122 Z" fill="#22c55e" opacity="0.85" />
+    </BotanicalStemGroup>
+
+    {/* Back Inner Upward-Cupping Goblet Tepals */}
+    <path
+      d="M0,20 C-16,6 -18,-30 0,-44 C18,-30 16,6 0,20 Z"
+      fill={petalColor}
+      opacity="0.9"
+    />
+    <path
+      d="M-3,21 C-24,10 -26,-24 -10,-41 C0,-26 -1,4 -3,21 Z"
+      fill={petalColor}
+      opacity="0.86"
+    />
+    <path
+      d="M3,21 C24,10 26,-24 10,-41 C0,-26 1,4 3,21 Z"
+      fill={petalColor}
+      opacity="0.86"
+    />
+
+    {/* Rich Saffron-Gold Upright Trifid Stigma Rising Inside Chalice */}
+    <g>
+      <path d="M0,12 L0,-30" stroke={centerColor} strokeWidth="3.2" strokeLinecap="round" />
+      <path d="M0,6 Q-7,-10 -9,-26" stroke={centerColor} strokeWidth="2.8" fill="none" strokeLinecap="round" />
+      <path d="M0,6 Q7,-10 9,-26" stroke={centerColor} strokeWidth="2.8" fill="none" strokeLinecap="round" />
+      <ellipse cx="0" cy="-31" rx="3.4" ry="2.2" fill={centerColor} stroke="#fef3c7" strokeWidth="0.7" />
+      <ellipse cx="-9.5" cy="-27" rx="3" ry="2" fill={centerColor} stroke="#fef3c7" strokeWidth="0.7" transform="rotate(-18 -9.5 -27)" />
+      <ellipse cx="9.5" cy="-27" rx="3" ry="2" fill={centerColor} stroke="#fef3c7" strokeWidth="0.7" transform="rotate(18 9.5 -27)" />
+      <circle cx="-4" cy="-19" r="1.6" fill="#fef08a" />
+      <circle cx="4" cy="-19" r="1.6" fill="#fef08a" />
+    </g>
+
+    {/* Left & Right Crisp Outer Upward-Cupping Chalice Tepals */}
+    <path
+      d="M0,24 C-31,19 -33,-20 -13,-39 C-2,-23 -2,6 0,24 Z"
+      fill={petalColor}
+      stroke="#ffffff"
+      strokeWidth="1"
+      strokeOpacity="0.42"
+    />
+    <path
+      d="M0,24 C31,19 33,-20 13,-39 C2,-23 2,6 0,24 Z"
+      fill={petalColor}
+      stroke="#ffffff"
+      strokeWidth="1"
+      strokeOpacity="0.42"
+    />
+
+    {/* Front Central Chalice Tepal & Botanical Throat Feathering */}
+    <path
+      d="M0,25 C-18,17 -18,-23 0,-36 C18,-23 18,17 0,25 Z"
+      fill={petalColor}
+      stroke="#ffffff"
+      strokeWidth="1.1"
+      strokeOpacity="0.52"
+    />
+    <path
+      d="M0,22 L0,-14 M-2,20 Q-6,6 -7,-8 M2,20 Q6,6 7,-8"
+      stroke={centerColor}
+      strokeWidth="0.95"
+      fill="none"
+      strokeLinecap="round"
+      opacity="0.45"
+    />
+    {/* Translucent Papery Spathe Sheath at Goblet Base */}
+    <path d="M-7,19 Q0,29 7,19 Q0,24 -7,19 Z" fill="#ecfdf5" opacity="0.72" stroke="#86efac" strokeWidth="0.7" />
+  </g>
+);
+
+/** 89. Dutch Hyacinth (Upright tapered cylinder of tightly clustered upward-facing starry florets & clasping leaves) */
+export const HyacinthSVG: React.FC<FlowerSVGProps> = ({ petalColor, centerColor, ...stemProps }) => {
+  const florets = [
+    // Crown buds & top tier
+    { x: 0, y: -56, s: 0.72, rot: 0 },
+    { x: -9, y: -46, s: 0.8, rot: -14 },
+    { x: 9, y: -46, s: 0.8, rot: 14 },
+    // Upper-mid tier
+    { x: -14, y: -33, s: 0.88, rot: -18 },
+    { x: 0, y: -35, s: 0.9, rot: 4 },
+    { x: 14, y: -33, s: 0.88, rot: 18 },
+    // Center lush tier
+    { x: -17, y: -18, s: 0.96, rot: -20 },
+    { x: -6, y: -20, s: 0.98, rot: -6 },
+    { x: 6, y: -20, s: 0.98, rot: 6 },
+    { x: 17, y: -18, s: 0.96, rot: 20 },
+    // Lower-mid tier
+    { x: -16, y: -3, s: 0.98, rot: -18 },
+    { x: 0, y: -4, s: 1.0, rot: 0 },
+    { x: 16, y: -3, s: 0.98, rot: 18 },
+    // Base tier
+    { x: -12, y: 11, s: 0.94, rot: -14 },
+    { x: 12, y: 11, s: 0.94, rot: 14 },
+    { x: 0, y: 13, s: 0.96, rot: 0 },
+  ];
+  return (
+    <g>
+      <BotanicalStemGroup {...stemProps} originY={24}>
+        <path d="M0,24 L0,156" stroke="#15803d" strokeWidth="7" fill="none" strokeLinecap="round" />
+        {/* Twin Clasping Boat-Shaped Basal Strap Leaves */}
+        <path d="M-3,136 C-30,90 -30,44 -14,14 C-15,56 -10,98 -3,136 Z" fill="#16a34a" />
+        <path d="M3,138 C30,92 30,46 14,16 C15,58 10,100 3,138 Z" fill="#15803d" />
+      </BotanicalStemGroup>
+
+      {/* Central Emerald Raceme Core */}
+      <line x1="0" y1="24" x2="0" y2="-58" stroke="#16a34a" strokeWidth="5" strokeLinecap="round" />
+      {/* Crown Tip Unopened Buds */}
+      <ellipse cx="-4" cy="-63" rx="3.8" ry="5.5" fill={petalColor} transform="rotate(-12 -4 -63)" />
+      <ellipse cx="4" cy="-63" rx="3.8" ry="5.5" fill={petalColor} transform="rotate(12 4 -63)" />
+      <ellipse cx="0" cy="-66" rx="4" ry="6" fill={petalColor} stroke="#ffffff" strokeWidth="0.7" strokeOpacity="0.5" />
+
+      {/* Tightly Clustered Starry Recurved Bell Florets */}
+      {florets.map((fl, idx) => (
+        <g key={`hya-${idx}`} transform={`translate(${fl.x}, ${fl.y}) rotate(${fl.rot}) scale(${fl.s})`}>
+          {[0, 60, 120, 180, 240, 300].map((deg) => (
+            <path
+              key={deg}
+              d="M0,0 C-4,-4 -4.5,-11 0,-13.5 C4.5,-11 4,-4 0,0 Z"
+              fill={petalColor}
+              stroke="#ffffff"
+              strokeWidth="0.75"
+              strokeOpacity="0.55"
+              transform={`rotate(${deg})`}
+            />
+          ))}
+          <circle cx="0" cy="0" r="4.2" fill="#ffffff" opacity="0.35" />
+          <circle cx="0" cy="0" r="2.8" fill={centerColor} />
+        </g>
+      ))}
+    </g>
+  );
+};
+
+/** 90. Gladiolus Spire (Vertical upward-reaching sword-lily spire of ruffled trumpet florets & upright tip bud) */
+export const GladiolusSVG: React.FC<FlowerSVGProps> = ({ petalColor, centerColor, ...stemProps }) => {
+  const openFlorets = [
+    { x: 8, y: -34, s: 0.72, rot: 10 },
+    { x: -8, y: -13, s: 0.86, rot: -10 },
+    { x: 0, y: 11, s: 1.0, rot: 0 },
+  ];
+  return (
+    <g>
+      <BotanicalStemGroup {...stemProps} originY={26}>
+        <path d="M0,26 Q-2,92 0,158" stroke="#15803d" strokeWidth="6" fill="none" strokeLinecap="round" />
+        {/* Sword-Shaped Pleated Gladiolus Leaves */}
+        <path d="M-2,138 C-26,94 -24,48 -10,18 C-11,60 -7,102 -2,138 Z" fill="#16a34a" />
+        <path d="M2,142 C26,98 24,52 10,22 C11,64 7,106 2,142 Z" fill="#15803d" />
+      </BotanicalStemGroup>
+
+      {/* Upright Sword-Lily Rachis & Clasping Emerald Spathe Bracts */}
+      <line x1="0" y1="28" x2="0" y2="-64" stroke="#15803d" strokeWidth="4.2" strokeLinecap="round" />
+      {/* Skyward Upright Tip Bud */}
+      <g transform="translate(0, -64)">
+        <path d="M0,4 C-5,-2 -4,-12 0,-17 C4,-12 5,-2 0,4 Z" fill={petalColor} stroke="#ffffff" strokeWidth="0.7" strokeOpacity="0.5" />
+        <path d="M-4,6 C-5,0 -3,-7 0,-10 C3,-7 5,0 4,6 Z" fill="#16a34a" />
+      </g>
+      {/* Half-Open Silk Cup Bud */}
+      <g transform="translate(-5, -49) rotate(-12)">
+        <path d="M0,4 C-8,-2 -9,-14 0,-19 C9,-14 8,-2 0,4 Z" fill={petalColor} stroke="#ffffff" strokeWidth="0.8" strokeOpacity="0.55" />
+        <path d="M0,2 C-4,-2 -4,-10 0,-13 C4,-10 4,-2 0,2 Z" fill={centerColor} opacity="0.65" />
+        <path d="M-5,6 Q0,-2 5,6 Q0,9 -5,6 Z" fill="#16a34a" />
+      </g>
+
+      {/* Progressively Opening Upward-Facing Ruffled Trumpet Florets */}
+      {openFlorets.map((fl, idx) => (
+        <g key={`glad-${idx}`} transform={`translate(${fl.x}, ${fl.y}) rotate(${fl.rot}) scale(${fl.s})`}>
+          {/* Clasping Green Calyx Bract */}
+          <path d="M-7,12 Q0,20 7,12 Q0,15 -7,12 Z" fill="#15803d" />
+          {/* Upper Hooded Ruffled Tepals */}
+          <path
+            d="M0,4 C-18,-6 -20,-28 0,-32 C20,-28 18,-6 0,4 Z"
+            fill={petalColor}
+            stroke="#ffffff"
+            strokeWidth="0.95"
+            strokeOpacity="0.5"
+          />
+          {/* Left & Right Ruffled Wing Tepals */}
+          <path
+            d="M-2,4 C-26,0 -28,-20 -12,-26 C-4,-28 -2,-12 -2,4 Z"
+            fill={petalColor}
+            stroke="#ffffff"
+            strokeWidth="0.9"
+            strokeOpacity="0.48"
+          />
+          <path
+            d="M2,4 C26,0 28,-20 12,-26 C4,-28 2,-12 2,4 Z"
+            fill={petalColor}
+            stroke="#ffffff"
+            strokeWidth="0.9"
+            strokeOpacity="0.48"
+          />
+          {/* Lower Sunlit Throat Tepals */}
+          <path
+            d="M0,2 C-18,6 -16,20 -4,18 L0,20 L4,18 C16,20 18,6 0,2 Z"
+            fill={petalColor}
+            stroke="#ffffff"
+            strokeWidth="0.9"
+            strokeOpacity="0.5"
+          />
+          <ellipse cx="0" cy="4" rx="9" ry="7.5" fill={centerColor} opacity="0.82" />
+          {/* Delicate Upward-Curving Stamens */}
+          <path
+            d="M-3,4 Q-4,-5 -5,-12 M0,4 L0,-14 M3,4 Q4,-5 5,-12"
+            stroke="#fffdf9"
+            strokeWidth="1.15"
+            fill="none"
+            strokeLinecap="round"
+          />
+          <circle cx="-5" cy="-12.5" r="1.4" fill={centerColor} />
+          <circle cx="0" cy="-14.5" r="1.5" fill={centerColor} />
+          <circle cx="5" cy="-12.5" r="1.4" fill={centerColor} />
+        </g>
+      ))}
+    </g>
+  );
+};
+
+/** 91. Couture Parrot Tulip (Sculpted upward-cupping goblet with feathered, scalloped flame-edged petals) */
+export const ParrotTulipSVG: React.FC<FlowerSVGProps> = ({ petalColor, centerColor, ...stemProps }) => (
+  <g>
+    <BotanicalStemGroup {...stemProps} originY={24}>
+      <path d="M0,24 Q3,92 0,160" stroke="#15803d" strokeWidth="6.5" fill="none" strokeLinecap="round" />
+      {/* Sweeping Undulating Glaucous-Emerald Tulip Leaves */}
+      <path d="M-2,138 C-34,88 -30,38 -10,16 C-15,58 -10,100 -2,138 Z" fill="#059669" />
+      <path d="M-4,126 C-24,86 -22,46 -10,22" stroke="#a7f3d0" strokeWidth="0.95" fill="none" opacity="0.55" />
+      <path d="M2,142 C34,92 30,42 10,20 C15,62 10,104 2,142 Z" fill="#15803d" />
+    </BotanicalStemGroup>
+
+    {/* Back Scalloped Flame Crown Petal & Peeking Velvet Anthers */}
+    <path
+      d="M0,18 C-22,4 -24,-28 -12,-42 L-6,-37 L0,-47 L6,-37 L12,-42 C24,-28 22,4 0,18 Z"
+      fill={petalColor}
+      stroke={centerColor}
+      strokeWidth="1.2"
+    />
+    <path
+      d="M0,12 C-12,-2 -12,-24 0,-38 C12,-24 12,-2 0,12 Z"
+      fill={centerColor}
+      opacity="0.55"
+    />
+    {/* Velvet Tulip Stamens Inside Cup */}
+    <g>
+      <line x1="-5" y1="4" x2="-7" y2="-22" stroke="#451a03" strokeWidth="1.8" strokeLinecap="round" />
+      <line x1="0" y1="4" x2="0" y2="-25" stroke="#451a03" strokeWidth="1.8" strokeLinecap="round" />
+      <line x1="5" y1="4" x2="7" y2="-22" stroke="#451a03" strokeWidth="1.8" strokeLinecap="round" />
+      <ellipse cx="-7" cy="-23" rx="2.2" ry="3.6" fill={centerColor} />
+      <ellipse cx="0" cy="-26" rx="2.3" ry="3.8" fill={centerColor} />
+      <ellipse cx="7" cy="-23" rx="2.2" ry="3.6" fill={centerColor} />
+    </g>
+
+    {/* Left & Right Upward-Cupping Feathered Parrot Wings */}
+    {[-1, 1].map((dir) => (
+      <g key={`pt-wing-${dir}`} transform={`scale(${dir}, 1)`}>
+        <path
+          d="M0,25 C-28,22 -38,0 -34,-16 L-28,-13 L-32,-27 L-24,-23 L-24,-37 L-15,-32 L-12,-43 C-3,-28 -2,4 0,25 Z"
+          fill={petalColor}
+          stroke={centerColor}
+          strokeWidth="1.15"
+          strokeLinejoin="round"
+        />
+        {/* Golden Flame Feather Brushstrokes */}
+        <path
+          d="M-3,18 C-16,10 -24,-8 -21,-26 M-2,16 C-11,4 -15,-14 -12,-32"
+          stroke={centerColor}
+          strokeWidth="1.6"
+          fill="none"
+          strokeLinecap="round"
+          opacity="0.82"
+        />
+        {/* Subtle Viridiflora Emerald Feather Blush at Base */}
+        <path
+          d="M-1,24 C-12,18 -16,6 -12,-4 C-6,6 -3,16 -1,24 Z"
+          fill="#10b981"
+          opacity="0.32"
+        />
+      </g>
+    ))}
+
+    {/* Front Central Scalloped Flame Chalice Petal */}
+    <path
+      d="M0,27 C-19,20 -22,-8 -15,-26 L-9,-22 L-11,-35 L-4,-30 L0,-40 L4,-30 L11,-35 L9,-22 L15,-26 C22,-8 19,20 0,27 Z"
+      fill={petalColor}
+      stroke="#fffdf9"
+      strokeWidth="1.15"
+      strokeOpacity="0.78"
+      strokeLinejoin="round"
+    />
+    {/* Central Flame Veining & Couture Highlight */}
+    <path
+      d="M0,24 L0,-32 M0,20 C-8,8 -10,-10 -7,-26 M0,20 C8,8 10,-10 7,-26"
+      stroke={centerColor}
+      strokeWidth="1.5"
+      fill="none"
+      strokeLinecap="round"
+      opacity="0.85"
+    />
+    <path d="M0,24 L0,-18" stroke="#fffdf9" strokeWidth="0.9" strokeLinecap="round" opacity="0.65" />
+  </g>
+);
+
+
 

@@ -43,6 +43,10 @@ import {
   svgToBouquetLocalCoords as mapSvgToBouquetLocal,
   clampBouquetLocalPointToStage,
   computeWrapperTuckedStemLength,
+  getWrapperBottomClipY,
+  isItemInWrapperFootprint,
+  getWrapperStemAllowedRegionPath,
+  computeInverseItemTransform,
 } from '../lib/stageCanvasBounds';
 
 // ============================================================================
@@ -4241,23 +4245,11 @@ export const BouquetStage: React.FC<BouquetStageProps> = ({
 
   const selectedItem = items.find((i) => i.id === selectedId) || null;
   const selectedDisplay = selectedItem ? getStageItemDisplayTransform(selectedItem, wrapStyle) : null;
-  const wrapperBottomClipY =
-    wrapStyle === 'corsetSilk'
-      ? 588
-      : wrapStyle === 'basket'
-      ? 596
-      : wrapStyle === 'crepeFan'
-      ? 602
-      : wrapStyle === 'vase' ||
-        wrapStyle === 'chinoiserieUrn' ||
-        wrapStyle === 'waxPaper' ||
-        wrapStyle === 'burlapSack'
-      ? 610
-      : wrapStyle === 'cloche'
-      ? 560
-      : wrapStyle === 'plain'
-      ? 650
-      : 616;
+  const wrapperBottomClipY = getWrapperBottomClipY(wrapStyle);
+  const wrapperStemAllowedPath = useMemo(
+    () => getWrapperStemAllowedRegionPath(wrapStyle, 2),
+    [wrapStyle]
+  );
 
   // ============================================================================
   // STAGED BOTANICAL UNWRAP CHOREOGRAPHY + LIVING BREEZE & INTERACTIVE RUSTLE
@@ -4841,6 +4833,46 @@ export const BouquetStage: React.FC<BouquetStageProps> = ({
           <clipPath id={`${idPrefix}bouquetClocheBoundsClip`}>
             <path d="M132,560 L132,276 A168,168 0 0,1 468,276 L468,560 Z" />
           </clipPath>
+          {wrapStyle !== 'plain' &&
+            wrapStyle !== 'cloche' &&
+            visibleRenderItems.map((item) => {
+              if (item.hidden || item.photoStyle) return null;
+              const plane = getEffectiveItemPlane(item);
+              if (plane !== 'inside' && plane !== 'back') return null;
+              const meta = FLOWER_CATALOG.find((m) => m.type === item.type);
+              if (meta?.isOther) return null;
+              const disp = getStageItemDisplayTransform(item, wrapStyle);
+              if (
+                !isItemInWrapperFootprint({
+                  itemX: disp.x,
+                  itemY: disp.y,
+                  itemScale: disp.scale,
+                  itemRotation: disp.rotation,
+                  requestedStemLength: item.stemLength ?? 1,
+                  wrapStyle,
+                  wrapperBottomClipY,
+                })
+              ) {
+                return null;
+              }
+              const safeItemId = item.id.replace(/[^a-zA-Z0-9_-]/g, '_');
+              const invTransform = computeInverseItemTransform({
+                itemX: disp.x,
+                itemY: disp.y,
+                itemScale: disp.scale,
+                itemRotation: disp.rotation,
+                flipX: item.flipX,
+              });
+              return (
+                <clipPath
+                  key={`stem-clip-${item.id}`}
+                  id={`${idPrefix}stemClip-${safeItemId}`}
+                  clipPathUnits="userSpaceOnUse"
+                >
+                  <path d={wrapperStemAllowedPath} transform={invTransform} />
+                </clipPath>
+              );
+            })}
 
           {/* Stage Arch Clip for Environment Backdrops */}
           <clipPath id={`${idPrefix}stageArchClip`}>
@@ -4943,6 +4975,34 @@ export const BouquetStage: React.FC<BouquetStageProps> = ({
               isPreviewMode && !isCardThumbnail && Boolean(item.photoStyle) && Boolean(onPhotoCardClick);
             const disp = getStageItemDisplayTransform(item, wrapStyle);
             const meta = FLOWER_CATALOG.find((m) => m.type === item.type);
+            const hideBackStem =
+              Boolean(meta?.isOther) || wrapStyle === 'plain' || wrapStyle === 'cloche';
+            const backInFootprint =
+              !item.photoStyle &&
+              !hideBackStem &&
+              isItemInWrapperFootprint({
+                itemX: disp.x,
+                itemY: disp.y,
+                itemScale: disp.scale,
+                itemRotation: disp.rotation,
+                requestedStemLength: item.stemLength ?? 1,
+                wrapStyle,
+                wrapperBottomClipY,
+              });
+            const backEffectiveStemLength = backInFootprint
+              ? computeWrapperTuckedStemLength({
+                  itemX: disp.x,
+                  itemY: disp.y,
+                  itemScale: disp.scale,
+                  itemRotation: disp.rotation,
+                  requestedStemLength: item.stemLength ?? 1,
+                  wrapStyle,
+                  wrapperBottomClipY,
+                })
+              : item.stemLength ?? 1;
+            const backStemClipPath = backInFootprint
+              ? `url(#${idPrefix}stemClip-${item.id.replace(/[^a-zA-Z0-9_-]/g, '_')})`
+              : undefined;
             return (
               <g
                 key={`back-${item.id}`}
@@ -5014,12 +5074,9 @@ export const BouquetStage: React.FC<BouquetStageProps> = ({
                         type={item.type}
                         petalColor={item.petalColor}
                         centerColor={item.centerColor}
-                        hideStem={
-                          Boolean(meta?.isOther) ||
-                          wrapStyle === 'plain' ||
-                          wrapStyle === 'cloche'
-                        }
-                        stemLength={item.stemLength ?? 1}
+                        hideStem={hideBackStem}
+                        stemLength={backEffectiveStemLength}
+                        stemClipPath={backStemClipPath}
                       />
                     )}
                     <rect x="-60" y="-62" width="120" height="120" rx="22" fill="transparent" />
@@ -5957,15 +6014,34 @@ export const BouquetStage: React.FC<BouquetStageProps> = ({
               isPreviewMode && !isCardThumbnail && Boolean(item.photoStyle) && Boolean(onPhotoCardClick);
             const disp = getStageItemDisplayTransform(item, wrapStyle);
             const meta = FLOWER_CATALOG.find((m) => m.type === item.type);
-            const effectiveStemLength = computeWrapperTuckedStemLength({
-              itemX: disp.x,
-              itemY: disp.y,
-              itemScale: disp.scale,
-              itemRotation: disp.rotation,
-              requestedStemLength: item.stemLength ?? 1,
-              wrapStyle,
-              wrapperBottomClipY,
-            });
+            const hideInsideStem =
+              Boolean(meta?.isOther) || wrapStyle === 'plain' || wrapStyle === 'cloche';
+            const insideInFootprint =
+              !item.photoStyle &&
+              !hideInsideStem &&
+              isItemInWrapperFootprint({
+                itemX: disp.x,
+                itemY: disp.y,
+                itemScale: disp.scale,
+                itemRotation: disp.rotation,
+                requestedStemLength: item.stemLength ?? 1,
+                wrapStyle,
+                wrapperBottomClipY,
+              });
+            const effectiveStemLength = insideInFootprint
+              ? computeWrapperTuckedStemLength({
+                  itemX: disp.x,
+                  itemY: disp.y,
+                  itemScale: disp.scale,
+                  itemRotation: disp.rotation,
+                  requestedStemLength: item.stemLength ?? 1,
+                  wrapStyle,
+                  wrapperBottomClipY,
+                })
+              : item.stemLength ?? 1;
+            const insideStemClipPath = insideInFootprint
+              ? `url(#${idPrefix}stemClip-${item.id.replace(/[^a-zA-Z0-9_-]/g, '_')})`
+              : undefined;
             return (
               <g
                 key={item.id}
@@ -6038,12 +6114,9 @@ export const BouquetStage: React.FC<BouquetStageProps> = ({
                         type={item.type}
                         petalColor={item.petalColor}
                         centerColor={item.centerColor}
-                        hideStem={
-                          Boolean(meta?.isOther) ||
-                          wrapStyle === 'plain' ||
-                          wrapStyle === 'cloche'
-                        }
+                        hideStem={hideInsideStem}
                         stemLength={effectiveStemLength}
+                        stemClipPath={insideStemClipPath}
                       />
                     )}
                     <rect x="-60" y="-62" width="120" height="120" rx="22" fill="transparent" />

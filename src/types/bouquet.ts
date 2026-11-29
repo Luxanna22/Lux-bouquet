@@ -56,6 +56,15 @@ export type FlowerType =
   | 'imperialFritillaria'
   | 'julietAustinRose'
   | 'lunariaHonesty'
+  // 8 Philippine Heritage Botanicals & Upward Cup/Spire Flowers (5 Free + 3 Couture)
+  | 'sampaguita'
+  | 'ylangYlang'
+  | 'walingWaling'
+  | 'medinilla'
+  | 'crocus'
+  | 'hyacinth'
+  | 'gladiolus'
+  | 'parrotTulip'
   // 20 'Others' Category Designs (Butterflies, Hearts, Sparkles, Pets, Celestial & Romantic Gifts)
   | 'monarchButterfly'
   | 'crystalButterfly'
@@ -1052,7 +1061,7 @@ export interface FlowerCatalogMeta {
 
 export const FLOWER_CATALOG: FlowerCatalogMeta[] = [
   // ==========================================================================
-  // 1. FOCAL FLOWERS — FREE FIRST (19), COUTURE AFTER (14)
+  // 1. FOCAL FLOWERS — FREE FIRST (24), COUTURE AFTER (17)
   // ==========================================================================
   {
     type: 'rose',
@@ -1225,6 +1234,51 @@ export const FLOWER_CATALOG: FlowerCatalogMeta[] = [
     defaultCenterColor: '#f59e0b',
     defaultScale: 1.04
   },
+  {
+    type: 'sampaguita',
+    name: 'Sampaguita Jasmine',
+    shortName: 'Sampaguita',
+    subtitle: 'Pure ivory star blossoms & buds',
+    defaultPetalColor: '#fffdf9',
+    defaultCenterColor: '#fef3c7',
+    defaultScale: 1.06
+  },
+  {
+    type: 'ylangYlang',
+    name: 'Golden Ilang-Ilang',
+    shortName: 'Ilang-Ilang',
+    subtitle: 'Perfume-tree ribbon star bloom',
+    defaultPetalColor: '#fde047',
+    defaultCenterColor: '#a3e635',
+    defaultScale: 1.08
+  },
+  {
+    type: 'crocus',
+    name: 'Spring Crocus',
+    shortName: 'Crocus',
+    subtitle: 'Upward chalice & saffron heart',
+    defaultPetalColor: '#a855f7',
+    defaultCenterColor: '#f59e0b',
+    defaultScale: 1.0
+  },
+  {
+    type: 'hyacinth',
+    name: 'Dutch Hyacinth',
+    shortName: 'Hyacinth',
+    subtitle: 'Starry upright blossom cylinder',
+    defaultPetalColor: '#818cf8',
+    defaultCenterColor: '#fef08a',
+    defaultScale: 1.08
+  },
+  {
+    type: 'gladiolus',
+    name: 'Gladiolus Spire',
+    shortName: 'Gladiolus',
+    subtitle: 'Ruffled sword-lily trumpet spire',
+    defaultPetalColor: '#fb7185',
+    defaultCenterColor: '#fde68a',
+    defaultScale: 1.14
+  },
   // --- Couture Focal Flowers ---
   {
     type: 'celestialRose',
@@ -1351,6 +1405,33 @@ export const FLOWER_CATALOG: FlowerCatalogMeta[] = [
     defaultPetalColor: '#fdba74',
     defaultCenterColor: '#fb7185',
     defaultScale: 1.16
+  },
+  {
+    type: 'walingWaling',
+    name: 'Waling-Waling Orchid',
+    shortName: 'Waling-Waling',
+    subtitle: 'Tessellated Mindanao Vanda queen',
+    defaultPetalColor: '#ec4899',
+    defaultCenterColor: '#9333ea',
+    defaultScale: 1.15
+  },
+  {
+    type: 'medinilla',
+    name: 'Kapa-Kapa Medinilla',
+    shortName: 'Kapa-Kapa',
+    subtitle: 'Rosy-coral bracts & pearl florets',
+    defaultPetalColor: '#fb7185',
+    defaultCenterColor: '#fde047',
+    defaultScale: 1.15
+  },
+  {
+    type: 'parrotTulip',
+    name: 'Couture Parrot Tulip',
+    shortName: 'Parrot Tulip',
+    subtitle: 'Scalloped flame-feathered goblet',
+    defaultPetalColor: '#f43f5e',
+    defaultCenterColor: '#fbbf24',
+    defaultScale: 1.1
   },
   // ==========================================================================
   // 2. FILLERS & FOLIAGE — FREE FIRST (10), COUTURE AFTER (8)
@@ -1908,7 +1989,7 @@ export const RIBBON_SWATCHES = [
 // ============================================================================
 
 export interface StarterTemplate {
-  id: 'birthday' | 'anniversary' | 'getWell' | 'thankYou';
+  id: string;
   name: string;
   subtitle: string;
   badgeColor: string;
@@ -2023,6 +2104,338 @@ export const STARTER_TEMPLATES: StarterTemplate[] = [
         { id: 'ty-5', type: 'tulip', x: 335, y: 345, scale: 1.1, rotation: 10, flipX: true, petalColor: '#fb7185', centerColor: '#e11d48' },
         { id: 'ty-6', type: 'eucalyptus', x: 180, y: 290, scale: 1.15, rotation: -35, flipX: false, petalColor: '#6ee7b7', centerColor: '#047857' },
         { id: 'ty-7', type: 'eucalyptus', x: 420, y: 290, scale: 1.15, rotation: 35, flipX: true, petalColor: '#6ee7b7', centerColor: '#047857' }
+      ]
+    }
+  },
+  {
+    id: 'manilaGarden',
+    name: 'Manila Morning',
+    subtitle: 'Sampaguita, ilang-ilang & spring cups',
+    badgeColor: '#eab308',
+    snapshot: {
+      wrapStyle: 'waxPaper',
+      wrapColor: '#f3e7d3',
+      ribbonStyle: 'lace',
+      ribbonColor: '#d97706',
+      environment: 'sunlit',
+      card: {
+        to: 'Mahal Ko',
+        message: 'Pure sampaguita and golden ilang-ilang gathered in warm morning light for you.',
+        from: 'Always Yours',
+        theme: 'cream',
+        visibleOnStage: true
+      },
+      items: [
+        { id: 'mg-1', type: 'eucalyptus', x: 182, y: 295, scale: 1.14, rotation: -36, flipX: false, petalColor: '#6ee7b7', centerColor: '#047857' },
+        { id: 'mg-2', type: 'eucalyptus', x: 418, y: 295, scale: 1.14, rotation: 36, flipX: true, petalColor: '#6ee7b7', centerColor: '#047857' },
+        { id: 'mg-3', type: 'hyacinth', x: 245, y: 232, scale: 1.08, rotation: -14, flipX: false, petalColor: '#818cf8', centerColor: '#fef08a' },
+        { id: 'mg-4', type: 'hyacinth', x: 355, y: 232, scale: 1.08, rotation: 14, flipX: true, petalColor: '#818cf8', centerColor: '#fef08a' },
+        { id: 'mg-5', type: 'ylangYlang', x: 300, y: 252, scale: 1.2, rotation: 0, flipX: false, petalColor: '#fde047', centerColor: '#a3e635' },
+        { id: 'mg-6', type: 'sampaguita', x: 254, y: 302, scale: 1.16, rotation: -12, flipX: false, petalColor: '#fffdf9', centerColor: '#fef3c7' },
+        { id: 'mg-7', type: 'sampaguita', x: 346, y: 302, scale: 1.16, rotation: 12, flipX: true, petalColor: '#fffdf9', centerColor: '#fef3c7' },
+        { id: 'mg-8', type: 'tulip', x: 300, y: 334, scale: 1.14, rotation: 0, flipX: false, petalColor: '#fb7185', centerColor: '#fde047' },
+        { id: 'mg-9', type: 'crocus', x: 214, y: 342, scale: 1.05, rotation: -24, flipX: false, petalColor: '#a855f7', centerColor: '#f59e0b' },
+        { id: 'mg-10', type: 'crocus', x: 386, y: 342, scale: 1.05, rotation: 24, flipX: true, petalColor: '#a855f7', centerColor: '#f59e0b' }
+      ]
+    }
+  },
+  {
+    id: 'royalArchipelago',
+    name: 'Royal Archipelago',
+    subtitle: 'Waling-waling, kapa-kapa & abaca mesh',
+    badgeColor: '#db2777',
+    snapshot: {
+      wrapStyle: 'abacaMesh',
+      wrapColor: '#c97b74',
+      ribbonStyle: 'pearlStrand',
+      ribbonColor: '#f59e0b',
+      environment: 'champagneSilk',
+      card: {
+        to: 'Someone Extraordinary',
+        message: 'Regal Mindanao orchids, rosy kapa-kapa bracts, and feathered tulips wrapped in woven abaca.',
+        from: 'With Deepest Admiration',
+        theme: 'sealed',
+        visibleOnStage: true
+      },
+      items: [
+        { id: 'ra-1', type: 'gildedFern', x: 182, y: 288, scale: 1.15, rotation: -36, flipX: false, petalColor: '#fde68a', centerColor: '#d97706' },
+        { id: 'ra-2', type: 'gildedFern', x: 418, y: 288, scale: 1.15, rotation: 36, flipX: true, petalColor: '#fde68a', centerColor: '#d97706' },
+        { id: 'ra-3', type: 'gladiolus', x: 248, y: 220, scale: 1.16, rotation: -14, flipX: false, petalColor: '#fb7185', centerColor: '#fde68a' },
+        { id: 'ra-4', type: 'gladiolus', x: 352, y: 220, scale: 1.16, rotation: 14, flipX: true, petalColor: '#fb7185', centerColor: '#fde68a' },
+        { id: 'ra-5', type: 'walingWaling', x: 300, y: 268, scale: 1.28, rotation: 0, flipX: false, petalColor: '#ec4899', centerColor: '#9333ea' },
+        { id: 'ra-6', type: 'medinilla', x: 230, y: 312, scale: 1.15, rotation: -18, flipX: false, petalColor: '#fb7185', centerColor: '#fde047' },
+        { id: 'ra-7', type: 'medinilla', x: 370, y: 312, scale: 1.15, rotation: 18, flipX: true, petalColor: '#fb7185', centerColor: '#fde047' },
+        { id: 'ra-8', type: 'parrotTulip', x: 268, y: 348, scale: 1.14, rotation: -8, flipX: false, petalColor: '#f43f5e', centerColor: '#fbbf24' },
+        { id: 'ra-9', type: 'parrotTulip', x: 332, y: 348, scale: 1.14, rotation: 8, flipX: true, petalColor: '#f43f5e', centerColor: '#fbbf24' }
+      ]
+    }
+  },
+  {
+    id: 'velvetHatbox',
+    name: 'Velvet Soirée',
+    subtitle: 'Juliet roses, velvet baccara & gilded fern in hatbox',
+    badgeColor: '#B4846C',
+    snapshot: {
+      wrapStyle: 'hatbox',
+      wrapColor: '#4c1d2c',
+      ribbonStyle: 'velvet',
+      ribbonColor: '#d97706',
+      environment: 'velvetSalon',
+      card: {
+        to: 'My Dearest',
+        message: 'Velvet blooms arranged in a keepsake hatbox for an unforgettable evening.',
+        from: 'With All My Heart',
+        theme: 'midnight',
+        visibleOnStage: true
+      },
+      items: [
+        { id: 'vh-1', type: 'gildedFern', x: 192, y: 295, scale: 1.1, rotation: -34, flipX: false, petalColor: '#fde68a', centerColor: '#d97706' },
+        { id: 'vh-2', type: 'gildedFern', x: 408, y: 295, scale: 1.1, rotation: 34, flipX: true, petalColor: '#fde68a', centerColor: '#d97706' },
+        { id: 'vh-3', type: 'starlightGypsophila', x: 245, y: 245, scale: 1.08, rotation: -16, flipX: false, petalColor: '#fef9c3', centerColor: '#f59e0b' },
+        { id: 'vh-4', type: 'starlightGypsophila', x: 355, y: 245, scale: 1.08, rotation: 16, flipX: true, petalColor: '#fef9c3', centerColor: '#f59e0b' },
+        { id: 'vh-5', type: 'velvetBaccara', x: 242, y: 306, scale: 1.22, rotation: -16, flipX: false, petalColor: '#881337', centerColor: '#4c0519' },
+        { id: 'vh-6', type: 'velvetBaccara', x: 358, y: 306, scale: 1.22, rotation: 16, flipX: true, petalColor: '#881337', centerColor: '#4c0519' },
+        { id: 'vh-7', type: 'julietAustinRose', x: 300, y: 274, scale: 1.32, rotation: 0, flipX: false, petalColor: '#fda4af', centerColor: '#fb7185' },
+        { id: 'vh-8', type: 'julietAustinRose', x: 300, y: 342, scale: 1.18, rotation: 4, flipX: false, petalColor: '#fecdd3', centerColor: '#f43f5e' }
+      ]
+    }
+  },
+  {
+    id: 'enchantedCloche',
+    name: 'Enchanted Cloche',
+    subtitle: 'Aurora gardenia & crystal orchids under glass dome',
+    badgeColor: '#B4846C',
+    snapshot: {
+      wrapStyle: 'cloche',
+      wrapColor: '#475569',
+      ribbonStyle: 'celestialSilk',
+      ribbonColor: '#f59e0b',
+      environment: 'aurora',
+      card: {
+        to: 'For Always',
+        message: 'Preserved blooms beneath a glass dome—timeless, quiet, and luminous.',
+        from: 'Forever Yours',
+        theme: 'sealed',
+        visibleOnStage: true
+      },
+      items: [
+        { id: 'ec-1', type: 'gildedFern', x: 238, y: 356, scale: 0.96, rotation: -26, flipX: false, petalColor: '#fde68a', centerColor: '#d97706' },
+        { id: 'ec-2', type: 'gildedFern', x: 362, y: 356, scale: 0.96, rotation: 26, flipX: true, petalColor: '#fde68a', centerColor: '#d97706' },
+        { id: 'ec-3', type: 'starlightGypsophila', x: 300, y: 276, scale: 1.02, rotation: 0, flipX: false, petalColor: '#fef9c3', centerColor: '#f59e0b' },
+        { id: 'ec-4', type: 'crystalOrchid', x: 256, y: 332, scale: 1.06, rotation: -14, flipX: false, petalColor: '#e9d5ff', centerColor: '#a855f7' },
+        { id: 'ec-5', type: 'crystalOrchid', x: 344, y: 332, scale: 1.06, rotation: 14, flipX: true, petalColor: '#e9d5ff', centerColor: '#a855f7' },
+        { id: 'ec-6', type: 'auroraGardenia', x: 300, y: 358, scale: 1.24, rotation: 0, flipX: false, petalColor: '#fffdf9', centerColor: '#fde68a' },
+        { id: 'ec-7', type: 'celestialRose', x: 300, y: 422, scale: 1.08, rotation: 0, flipX: false, petalColor: '#f43f5e', centerColor: '#fda4af' }
+      ]
+    }
+  },
+  {
+    id: 'seoulCloud',
+    name: 'Seoul Cloud',
+    subtitle: 'Lumina peonies, sweet peas & parrot tulips in cloud mesh',
+    badgeColor: '#B4846C',
+    snapshot: {
+      wrapStyle: 'koreanmesh',
+      wrapColor: '#fce7f3',
+      ribbonStyle: 'organza',
+      ribbonColor: '#f472b6',
+      environment: 'opalMist',
+      card: {
+        to: 'Sweetest Soul',
+        message: 'Airy petals and frosted cloud mesh wrapped just like a Seoul flower atelier.',
+        from: 'Thinking of You',
+        theme: 'blush',
+        visibleOnStage: true
+      },
+      items: [
+        { id: 'sc-1', type: 'eucalyptus', x: 185, y: 298, scale: 1.12, rotation: -34, flipX: false, petalColor: '#6ee7b7', centerColor: '#059669' },
+        { id: 'sc-2', type: 'eucalyptus', x: 415, y: 298, scale: 1.12, rotation: 34, flipX: true, petalColor: '#6ee7b7', centerColor: '#059669' },
+        { id: 'sc-3', type: 'sweetpea', x: 242, y: 240, scale: 1.1, rotation: -18, flipX: false, petalColor: '#fbcfe8', centerColor: '#ec4899' },
+        { id: 'sc-4', type: 'sweetpea', x: 358, y: 240, scale: 1.1, rotation: 18, flipX: true, petalColor: '#fbcfe8', centerColor: '#ec4899' },
+        { id: 'sc-5', type: 'luminaPeony', x: 300, y: 268, scale: 1.32, rotation: 0, flipX: false, petalColor: '#fbcfe8', centerColor: '#f472b6' },
+        { id: 'sc-6', type: 'parrotTulip', x: 242, y: 318, scale: 1.14, rotation: -18, flipX: false, petalColor: '#fb7185', centerColor: '#fde047' },
+        { id: 'sc-7', type: 'parrotTulip', x: 358, y: 318, scale: 1.14, rotation: 18, flipX: true, petalColor: '#fb7185', centerColor: '#fde047' },
+        { id: 'sc-8', type: 'babysBreath', x: 300, y: 344, scale: 1.06, rotation: 0, flipX: false, petalColor: '#ffffff', centerColor: '#fef08a' }
+      ]
+    }
+  },
+  {
+    id: 'bridalPearl',
+    name: 'Bridal Pearl',
+    subtitle: 'Gardenias, calla lilies & sampaguita in pearl tulle',
+    badgeColor: '#B4846C',
+    snapshot: {
+      wrapStyle: 'pearlTulle',
+      wrapColor: '#f8fafc',
+      ribbonStyle: 'pearlStrand',
+      ribbonColor: '#f8fafc',
+      environment: 'champagneSilk',
+      card: {
+        to: 'My Forever',
+        message: 'Ivory gardenias, sampaguita, and Akoya pearls tied for a timeless promise.',
+        from: 'Yours Always',
+        theme: 'cream',
+        visibleOnStage: true
+      },
+      items: [
+        { id: 'bp-1', type: 'oliveBranch', x: 188, y: 294, scale: 1.12, rotation: -34, flipX: false, petalColor: '#a7f3d0', centerColor: '#047857' },
+        { id: 'bp-2', type: 'oliveBranch', x: 412, y: 294, scale: 1.12, rotation: 34, flipX: true, petalColor: '#a7f3d0', centerColor: '#047857' },
+        { id: 'bp-3', type: 'callalily', x: 244, y: 238, scale: 1.15, rotation: -18, flipX: false, petalColor: '#fffdf9', centerColor: '#f59e0b' },
+        { id: 'bp-4', type: 'callalily', x: 356, y: 238, scale: 1.15, rotation: 18, flipX: true, petalColor: '#fffdf9', centerColor: '#f59e0b' },
+        { id: 'bp-5', type: 'auroraGardenia', x: 300, y: 274, scale: 1.3, rotation: 0, flipX: false, petalColor: '#fffdf9', centerColor: '#fef3c7' },
+        { id: 'bp-6', type: 'sampaguita', x: 248, y: 326, scale: 1.14, rotation: -14, flipX: false, petalColor: '#fffdf9', centerColor: '#fef3c7' },
+        { id: 'bp-7', type: 'sampaguita', x: 352, y: 326, scale: 1.14, rotation: 14, flipX: true, petalColor: '#fffdf9', centerColor: '#fef3c7' },
+        { id: 'bp-8', type: 'starlightGypsophila', x: 300, y: 346, scale: 1.05, rotation: 0, flipX: false, petalColor: '#ffffff', centerColor: '#fde68a' }
+      ]
+    }
+  },
+  {
+    id: 'atelierCorset',
+    name: 'Atelier Corset',
+    subtitle: 'Celestial roses, ranunculus & gilded fern in silk corset',
+    badgeColor: '#B4846C',
+    snapshot: {
+      wrapStyle: 'corsetSilk',
+      wrapColor: '#f5e6d8',
+      ribbonStyle: 'corset',
+      ribbonColor: '#9f1239',
+      environment: 'champagneSilk',
+      card: {
+        to: 'Mon Amour',
+        message: 'Laced in couture silk with crimson roses and golden fern fronds.',
+        from: 'With Devotion',
+        theme: 'sealed',
+        visibleOnStage: true
+      },
+      items: [
+        { id: 'ac-1', type: 'gildedFern', x: 188, y: 288, scale: 1.14, rotation: -36, flipX: false, petalColor: '#fde68a', centerColor: '#d97706' },
+        { id: 'ac-2', type: 'gildedFern', x: 412, y: 288, scale: 1.14, rotation: 36, flipX: true, petalColor: '#fde68a', centerColor: '#d97706' },
+        { id: 'ac-3', type: 'astilbe', x: 252, y: 230, scale: 1.1, rotation: -14, flipX: false, petalColor: '#fda4af', centerColor: '#be123c' },
+        { id: 'ac-4', type: 'astilbe', x: 348, y: 230, scale: 1.1, rotation: 14, flipX: true, petalColor: '#fda4af', centerColor: '#be123c' },
+        { id: 'ac-5', type: 'celestialRose', x: 300, y: 274, scale: 1.32, rotation: 0, flipX: false, petalColor: '#be123c', centerColor: '#fda4af' },
+        { id: 'ac-6', type: 'ranunculus', x: 242, y: 316, scale: 1.15, rotation: -16, flipX: false, petalColor: '#fb7185', centerColor: '#9f1239' },
+        { id: 'ac-7', type: 'ranunculus', x: 358, y: 316, scale: 1.15, rotation: 16, flipX: true, petalColor: '#fb7185', centerColor: '#9f1239' },
+        { id: 'ac-8', type: 'velvetBaccara', x: 300, y: 342, scale: 1.16, rotation: 0, flipX: false, petalColor: '#9f1239', centerColor: '#4c0519' }
+      ]
+    }
+  },
+  {
+    id: 'porcelainUrn',
+    name: 'Blue Willow Urn',
+    subtitle: 'Hydrangeas, delphiniums & iris in porcelain urn',
+    badgeColor: '#B4846C',
+    snapshot: {
+      wrapStyle: 'chinoiserieUrn',
+      wrapColor: '#eff6ff',
+      ribbonStyle: 'satin',
+      ribbonColor: '#1e3a8a',
+      environment: 'paper',
+      card: {
+        to: 'Dearly Cherished',
+        message: 'Cobalt porcelain filled with blue delphiniums, iris, and ivory peonies.',
+        from: 'Warmest Wishes',
+        theme: 'sky',
+        visibleOnStage: true
+      },
+      items: [
+        { id: 'pu-1', type: 'delphinium', x: 248, y: 215, scale: 1.16, rotation: -14, flipX: false, petalColor: '#60a5fa', centerColor: '#1d4ed8' },
+        { id: 'pu-2', type: 'delphinium', x: 352, y: 215, scale: 1.16, rotation: 14, flipX: true, petalColor: '#60a5fa', centerColor: '#1d4ed8' },
+        { id: 'pu-3', type: 'eucalyptus', x: 186, y: 295, scale: 1.1, rotation: -36, flipX: false, petalColor: '#6ee7b7', centerColor: '#047857' },
+        { id: 'pu-4', type: 'eucalyptus', x: 414, y: 295, scale: 1.1, rotation: 36, flipX: true, petalColor: '#6ee7b7', centerColor: '#047857' },
+        { id: 'pu-5', type: 'hydrangea', x: 300, y: 268, scale: 1.32, rotation: 0, flipX: false, petalColor: '#93c5fd', centerColor: '#eff6ff' },
+        { id: 'pu-6', type: 'iris', x: 238, y: 314, scale: 1.12, rotation: -18, flipX: false, petalColor: '#3b82f6', centerColor: '#facc15' },
+        { id: 'pu-7', type: 'iris', x: 362, y: 314, scale: 1.12, rotation: 18, flipX: true, petalColor: '#3b82f6', centerColor: '#facc15' },
+        { id: 'pu-8', type: 'peony', x: 300, y: 342, scale: 1.2, rotation: 0, flipX: false, petalColor: '#fffdf9', centerColor: '#fef08a' }
+      ]
+    }
+  },
+  {
+    id: 'winterGossamer',
+    name: 'Winter Gossamer',
+    subtitle: 'Camellias, lunaria & hyacinths in frosted snow net',
+    badgeColor: '#B4846C',
+    snapshot: {
+      wrapStyle: 'snowNet',
+      wrapColor: '#e2e8f0',
+      ribbonStyle: 'chiffon',
+      ribbonColor: '#94a3b8',
+      environment: 'opalMist',
+      card: {
+        to: 'Winter Star',
+        message: 'Silvery lunaria discs, snowy camellias, and frost-kissed hyacinths.',
+        from: 'With Warmth',
+        theme: 'sky',
+        visibleOnStage: true
+      },
+      items: [
+        { id: 'wg-1', type: 'lunariaHonesty', x: 200, y: 274, scale: 1.16, rotation: -30, flipX: false, petalColor: '#f8fafc', centerColor: '#cbd5e1' },
+        { id: 'wg-2', type: 'lunariaHonesty', x: 400, y: 274, scale: 1.16, rotation: 30, flipX: true, petalColor: '#f8fafc', centerColor: '#cbd5e1' },
+        { id: 'wg-3', type: 'hyacinth', x: 256, y: 232, scale: 1.1, rotation: -12, flipX: false, petalColor: '#93c5fd', centerColor: '#e0f2fe' },
+        { id: 'wg-4', type: 'hyacinth', x: 344, y: 232, scale: 1.1, rotation: 12, flipX: true, petalColor: '#93c5fd', centerColor: '#e0f2fe' },
+        { id: 'wg-5', type: 'camellia', x: 300, y: 282, scale: 1.26, rotation: 0, flipX: false, petalColor: '#fffdf9', centerColor: '#fde68a' },
+        { id: 'wg-6', type: 'queenanneslace', x: 242, y: 332, scale: 1.08, rotation: -16, flipX: false, petalColor: '#f8fafc', centerColor: '#cbd5e1' },
+        { id: 'wg-7', type: 'queenanneslace', x: 358, y: 332, scale: 1.08, rotation: 16, flipX: true, petalColor: '#f8fafc', centerColor: '#cbd5e1' },
+        { id: 'wg-8', type: 'camellia', x: 300, y: 346, scale: 1.12, rotation: 0, flipX: false, petalColor: '#e0f2fe', centerColor: '#fbbf24' }
+      ]
+    }
+  },
+  {
+    id: 'provenceGingham',
+    name: 'Provence Gingham',
+    subtitle: 'Lavender, freesia & daisies in pastel gingham lace',
+    badgeColor: '#B4846C',
+    snapshot: {
+      wrapStyle: 'ginghamLace',
+      wrapColor: '#f9a8d4',
+      ribbonStyle: 'chiffon',
+      ribbonColor: '#ec4899',
+      environment: 'meadow',
+      card: {
+        to: 'Sunshine',
+        message: 'A breezy countryside bouquet wrapped in gingham and soft eyelet lace.',
+        from: 'With Love',
+        theme: 'blush',
+        visibleOnStage: true
+      },
+      items: [
+        { id: 'pg-1', type: 'lavender', x: 222, y: 236, scale: 1.15, rotation: -22, flipX: false, petalColor: '#c084fc', centerColor: '#7e22ce' },
+        { id: 'pg-2', type: 'lavender', x: 378, y: 236, scale: 1.15, rotation: 22, flipX: true, petalColor: '#c084fc', centerColor: '#7e22ce' },
+        { id: 'pg-3', type: 'freesia', x: 266, y: 242, scale: 1.12, rotation: -10, flipX: false, petalColor: '#fde047', centerColor: '#f59e0b' },
+        { id: 'pg-4', type: 'freesia', x: 334, y: 242, scale: 1.12, rotation: 10, flipX: true, petalColor: '#fde047', centerColor: '#f59e0b' },
+        { id: 'pg-5', type: 'sweetpea', x: 300, y: 292, scale: 1.24, rotation: 0, flipX: false, petalColor: '#f472b6', centerColor: '#db2777' },
+        { id: 'pg-6', type: 'daisy', x: 240, y: 326, scale: 1.06, rotation: -18, flipX: false, petalColor: '#ffffff', centerColor: '#facc15' },
+        { id: 'pg-7', type: 'daisy', x: 360, y: 326, scale: 1.06, rotation: 18, flipX: true, petalColor: '#ffffff', centerColor: '#facc15' },
+        { id: 'pg-8', type: 'babysBreath', x: 300, y: 348, scale: 1.08, rotation: 0, flipX: false, petalColor: '#ffffff', centerColor: '#fef08a' }
+      ]
+    }
+  },
+  {
+    id: 'atelierVase',
+    name: 'Atelier Ceramic',
+    subtitle: 'Gladiolus spires, poppies & olive branches in vase',
+    badgeColor: '#B4846C',
+    snapshot: {
+      wrapStyle: 'vase',
+      wrapColor: '#e7e5e4',
+      ribbonStyle: 'waxCord',
+      ribbonColor: '#b45309',
+      environment: 'sunlit',
+      card: {
+        to: 'A Brighter Day',
+        message: 'Sculpted ceramic filled with tall gladiolus spires, poppies, and sunlit olive leaves.',
+        from: 'Warmly',
+        theme: 'terracotta',
+        visibleOnStage: true
+      },
+      items: [
+        { id: 'av-1', type: 'oliveBranch', x: 192, y: 292, scale: 1.14, rotation: -34, flipX: false, petalColor: '#86efac', centerColor: '#15803d' },
+        { id: 'av-2', type: 'oliveBranch', x: 408, y: 292, scale: 1.14, rotation: 34, flipX: true, petalColor: '#86efac', centerColor: '#15803d' },
+        { id: 'av-3', type: 'gladiolus', x: 256, y: 214, scale: 1.16, rotation: -12, flipX: false, petalColor: '#fb923c', centerColor: '#fde047' },
+        { id: 'av-4', type: 'gladiolus', x: 344, y: 214, scale: 1.16, rotation: 12, flipX: true, petalColor: '#fb923c', centerColor: '#fde047' },
+        { id: 'av-5', type: 'poppy', x: 300, y: 274, scale: 1.24, rotation: 0, flipX: false, petalColor: '#ef4444', centerColor: '#1c1917' },
+        { id: 'av-6', type: 'tulip', x: 242, y: 320, scale: 1.12, rotation: -16, flipX: false, petalColor: '#fbbf24', centerColor: '#d97706' },
+        { id: 'av-7', type: 'tulip', x: 358, y: 320, scale: 1.12, rotation: 16, flipX: true, petalColor: '#fbbf24', centerColor: '#d97706' },
+        { id: 'av-8', type: 'pampas', x: 300, y: 238, scale: 1.1, rotation: 0, flipX: false, petalColor: '#f5e6d3', centerColor: '#d6b38e' }
       ]
     }
   }

@@ -117,7 +117,16 @@ const SHARE_FLOWER_TYPES: FlowerType[] = [
   'chocolates',
   'ringInABox',
   'gildedSunburst',
-  'sunbeamSuncatcher'
+  'sunbeamSuncatcher',
+  // 8 Philippine Heritage Botanicals & Upward Cup/Spire Flowers (Appended to preserve compact index stability)
+  'sampaguita',
+  'ylangYlang',
+  'walingWaling',
+  'medinilla',
+  'crocus',
+  'hyacinth',
+  'gladiolus',
+  'parrotTulip'
 ];
 
 const SHARE_WRAP_STYLES: typeWrapStyle[] = [

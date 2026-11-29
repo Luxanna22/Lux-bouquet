@@ -752,6 +752,8 @@ const SLENDER_STEM_TYPES = new Set([
   'cherryBlossom',
   'queenanneslace',
   'astilbe',
+  'sampaguita',
+  'crocus',
 ]);
 
 const SPRAY_OR_TALL_STEM_TYPES = new Set([
@@ -777,6 +779,11 @@ const SPRAY_OR_TALL_STEM_TYPES = new Set([
   'lunariaHonesty',
   'mistletoeBough',
   'hollyBerries',
+  'ylangYlang',
+  'walingWaling',
+  'medinilla',
+  'hyacinth',
+  'gladiolus',
 ]);
 
 function resolveBotanicalStemPalette(

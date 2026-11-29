@@ -91,6 +91,14 @@ const SHARE_FLOWER_TYPES = [
   'ringInABox',
   'gildedSunburst',
   'sunbeamSuncatcher',
+  'sampaguita',
+  'ylangYlang',
+  'walingWaling',
+  'medinilla',
+  'crocus',
+  'hyacinth',
+  'gladiolus',
+  'parrotTulip',
 ];
 
 const SHARE_WRAP_STYLES = [
@@ -177,6 +185,9 @@ const PREMIUM_FLOWERS = new Set([
   'imperialFritillaria',
   'julietAustinRose',
   'lunariaHonesty',
+  'walingWaling',
+  'medinilla',
+  'parrotTulip',
   'poinsettia',
   'hollyBerries',
   'mistletoeBough',
@@ -348,7 +359,32 @@ export function inspectCompactPayloadCoutureUsage(payload = '', extra = {}) {
     }
 
     if (stemParts.length === 1 && stemParts[0].startsWith('@')) {
-      visibleStemCount = 5;
+      const presetIdx = parseInt(stemParts[0].slice(1), 10) || 0;
+      const presetFlowersByIdx = {
+        0: ['fern', 'eucalyptus', 'lavender', 'babysBreath', 'hydrangea', 'lily', 'tulip', 'peony', 'rose', 'daisy'],
+        1: ['sunflower', 'tulip', 'daisy', 'eucalyptus', 'babysBreath'],
+        2: ['rose', 'peony', 'eucalyptus', 'babysBreath'],
+        3: ['hydrangea', 'lavender', 'daisy', 'fern'],
+        4: ['peony', 'lily', 'tulip', 'eucalyptus'],
+        5: ['eucalyptus', 'hyacinth', 'ylangYlang', 'sampaguita', 'tulip', 'crocus'],
+        6: ['gildedFern', 'gladiolus', 'walingWaling', 'medinilla', 'parrotTulip'],
+        7: ['gildedFern', 'starlightGypsophila', 'velvetBaccara', 'julietAustinRose'],
+        8: ['gildedFern', 'starlightGypsophila', 'crystalOrchid', 'auroraGardenia', 'celestialRose'],
+        9: ['eucalyptus', 'sweetpea', 'luminaPeony', 'parrotTulip', 'babysBreath'],
+        10: ['oliveBranch', 'callalily', 'auroraGardenia', 'sampaguita', 'starlightGypsophila'],
+        11: ['gildedFern', 'astilbe', 'celestialRose', 'ranunculus', 'velvetBaccara'],
+        12: ['delphinium', 'eucalyptus', 'hydrangea', 'iris', 'peony'],
+        13: ['lunariaHonesty', 'hyacinth', 'camellia', 'queenanneslace'],
+        14: ['lavender', 'freesia', 'sweetpea', 'daisy', 'babysBreath'],
+        15: ['oliveBranch', 'gladiolus', 'poppy', 'tulip', 'pampas'],
+      };
+      const presetStemCounts = { 5: 10, 6: 9, 7: 8, 8: 7, 9: 8, 10: 8, 11: 8, 12: 8, 13: 8, 14: 8, 15: 8 };
+      visibleStemCount = presetStemCounts[presetIdx] || 5;
+      for (const ft of presetFlowersByIdx[presetIdx] || []) {
+        if (effective.flowers.has(ft)) {
+          reasons.push(`Couture bloom (${ft})`);
+        }
+      }
     } else {
       for (const sp of stemParts) {
         if (!sp || sp.length < 8) continue;

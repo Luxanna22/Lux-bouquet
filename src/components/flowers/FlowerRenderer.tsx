@@ -48,6 +48,14 @@ import {
   GingerbreadHeartSVG,
   SleighBellsPickSVG,
   CinnamonStarAniseSVG,
+  SampaguitaSVG,
+  YlangYlangSVG,
+  WalingWalingSVG,
+  MedinillaSVG,
+  CrocusSVG,
+  HyacinthSVG,
+  GladiolusSVG,
+  ParrotTulipSVG,
 } from './ExtendedBotanicalsAndAccents';
 
 // ============================================================================
@@ -59,30 +67,44 @@ export interface FlowerSVGProps {
   centerColor: string;
   hideStem?: boolean;
   stemLength?: number;
+  stemClipPath?: string;
 }
 
+const BotanicalStemClipContext = React.createContext<string | undefined>(undefined);
+
 /**
- * Isolates a flower's lower stem so `hideStem` (Hand-Tied / Cloche) or `stemLength`
- * adjustments ONLY affect the stem — never cropping or distorting petals or blooms.
+ * Isolates a flower's lower stem so `hideStem` (Hand-Tied / Cloche), `stemLength`,
+ * or `stemClipPath` adjustments ONLY affect the stem — never cropping or distorting petals or blooms.
  */
 export const BotanicalStemGroup: React.FC<{
   hideStem?: boolean;
   stemLength?: number;
   originY?: number;
+  stemClipPath?: string;
   children: React.ReactNode;
-}> = ({ hideStem, stemLength = 1, originY = 18, children }) => {
+}> = ({ hideStem, stemLength = 1, originY = 18, stemClipPath, children }) => {
+  const inheritedClipPath = React.useContext(BotanicalStemClipContext);
   if (hideStem) return null;
   const ratio = Math.max(0, Math.min(1.45, stemLength));
   if (ratio <= 0.02) return null;
-  if (Math.abs(ratio - 1) < 0.005) {
-    return <g data-botanical-stem="true">{children}</g>;
+  const resolvedClipPath = stemClipPath ?? inheritedClipPath;
+  const stemNode =
+    Math.abs(ratio - 1) < 0.005 ? (
+      <g data-botanical-stem="true">{children}</g>
+    ) : (
+      <g
+        data-botanical-stem="true"
+        transform={`translate(0, ${originY}) scale(1, ${ratio}) translate(0, ${-originY})`}
+      >
+        {children}
+      </g>
+    );
+  if (!resolvedClipPath) {
+    return stemNode;
   }
   return (
-    <g
-      data-botanical-stem="true"
-      transform={`translate(0, ${originY}) scale(1, ${ratio}) translate(0, ${-originY})`}
-    >
-      {children}
+    <g data-botanical-stem-clip="true" clipPath={resolvedClipPath}>
+      {stemNode}
     </g>
   );
 };
@@ -1772,14 +1794,27 @@ export const StarlightGypsophilaSVG: React.FC<FlowerSVGProps> = ({
   );
 };
 
-export const FlowerRenderer: React.FC<{ type: FlowerType } & FlowerSVGProps> = ({
+export const FlowerRenderer: React.FC<{ type: FlowerType } & FlowerSVGProps> = (props) => {
+  const { stemClipPath } = props;
+  if (!stemClipPath) {
+    return <FlowerRendererSwitch {...props} />;
+  }
+  return (
+    <BotanicalStemClipContext.Provider value={stemClipPath}>
+      <FlowerRendererSwitch {...props} />
+    </BotanicalStemClipContext.Provider>
+  );
+};
+
+const FlowerRendererSwitch: React.FC<{ type: FlowerType } & FlowerSVGProps> = ({
   type,
   petalColor,
   centerColor,
   hideStem,
   stemLength,
+  stemClipPath,
 }) => {
-  const shared = { petalColor, centerColor, hideStem, stemLength };
+  const shared = { petalColor, centerColor, hideStem, stemLength, stemClipPath };
   switch (type) {
     case 'rose':
       return <RoseSVG {...shared} />;
@@ -1947,6 +1982,22 @@ export const FlowerRenderer: React.FC<{ type: FlowerType } & FlowerSVGProps> = (
       return <SleighBellsPickSVG {...shared} />;
     case 'cinnamonStarAnise':
       return <CinnamonStarAniseSVG {...shared} />;
+    case 'sampaguita':
+      return <SampaguitaSVG {...shared} />;
+    case 'ylangYlang':
+      return <YlangYlangSVG {...shared} />;
+    case 'walingWaling':
+      return <WalingWalingSVG {...shared} />;
+    case 'medinilla':
+      return <MedinillaSVG {...shared} />;
+    case 'crocus':
+      return <CrocusSVG {...shared} />;
+    case 'hyacinth':
+      return <HyacinthSVG {...shared} />;
+    case 'gladiolus':
+      return <GladiolusSVG {...shared} />;
+    case 'parrotTulip':
+      return <ParrotTulipSVG {...shared} />;
   }
 };
 
