@@ -5,10 +5,11 @@ import {
   applySecurityHeaders,
   checkRateLimit,
   extractClientIp,
+  isAutomatedScriptWriteRequest,
   isSuspiciousBotRequest,
   readSafeJsonBody,
 } from './_lib/securityGuard.js';
-import { verifyShortenCouturePermission } from './_lib/coutureGuard.js';
+import { MAX_BOUQUET_STEMS, verifyShortenCouturePermission } from './_lib/coutureGuard.js';
 import {
   OWNER_DELETED_BOUQUET_CODES,
   recordBouquetInAdminLogServer,
@@ -865,6 +866,14 @@ export default async function handler(req, res) {
 
   if (req.method === 'POST') {
     try {
+      const autoWriteCheck = isAutomatedScriptWriteRequest(req);
+      if (autoWriteCheck.blocked) {
+        res.statusCode = 403;
+        res.setHeader('Content-Type', 'application/json; charset=utf-8');
+        res.end(JSON.stringify({ error: 'Automated or cross-origin bouquet creation is blocked.' }));
+        return;
+      }
+
       // Allow up to 4 MB JSON bodies so multi-photo + voice bouquets are split into companion `bouquet_assets`
       const parsedBody = await readSafeJsonBody(req, 4 * 1024 * 1024);
       if (!parsedBody.ok) {
@@ -1023,9 +1032,39 @@ export default async function handler(req, res) {
           typeof bodyObj.retentionDays === 'number' ? bodyObj.retentionDays : undefined,
       };
 
-      if (!code || !payload || code.startsWith('sab_')) {
+      if (!code || code.length < 7 || code.length > 24 || !payload || code.startsWith('sab_')) {
         res.statusCode = 400;
-        res.end(JSON.stringify({ error: 'Missing code or payload' }));
+        res.setHeader('Content-Type', 'application/json; charset=utf-8');
+        res.end(JSON.stringify({ error: 'Invalid or missing bouquet code or payload' }));
+        return;
+      }
+
+      // Dedicated anti-spam burst & sustained rate limits for creating new bouquets
+      const createBurstCheck = checkRateLimit({
+        ip: clientIp,
+        bucket: 'api_shorten_create_1m',
+        maxRequests: 6,
+        windowMs: 60_000,
+      });
+      if (!createBurstCheck.allowed) {
+        res.statusCode = 429;
+        res.setHeader('Retry-After', String(createBurstCheck.retryAfterSec));
+        res.setHeader('Content-Type', 'application/json; charset=utf-8');
+        res.end(JSON.stringify({ error: 'Too many bouquets created too quickly. Please wait a minute.' }));
+        return;
+      }
+
+      const createHourlyCheck = checkRateLimit({
+        ip: clientIp,
+        bucket: 'api_shorten_create_1h',
+        maxRequests: 20,
+        windowMs: 3_600_000,
+      });
+      if (!createHourlyCheck.allowed) {
+        res.statusCode = 429;
+        res.setHeader('Retry-After', String(createHourlyCheck.retryAfterSec));
+        res.setHeader('Content-Type', 'application/json; charset=utf-8');
+        res.end(JSON.stringify({ error: 'Hourly bouquet creation limit reached. Please try again later.' }));
         return;
       }
 
@@ -1119,10 +1158,14 @@ export default async function handler(req, res) {
         isPremium: Boolean(extra.isPremium),
         retentionDays: typeof extra.retentionDays === 'number' ? extra.retentionDays : 30,
         isCouture: Boolean(coutureCheck.hasCoutureFeatures),
-        flowerCount:
-          typeof clientMeta.flowerCount === 'number' && clientMeta.flowerCount > 0
-            ? clientMeta.flowerCount
-            : inspected.flowerCount,
+        flowerCount: Math.min(
+          MAX_BOUQUET_STEMS,
+          inspected.flowerCount > 0
+            ? inspected.flowerCount
+            : typeof clientMeta.flowerCount === 'number' && clientMeta.flowerCount > 0
+              ? clientMeta.flowerCount
+              : 0
+        ),
         photoCount:
           typeof clientMeta.photoCount === 'number'
             ? Math.max(clientMeta.photoCount, inspected.photoCount)

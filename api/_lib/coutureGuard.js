@@ -269,6 +269,9 @@ const PREMIUM_VOICE_STYLES = new Set(SHARE_VOICE_STYLES);
 const PREMIUM_PHOTO_STYLES = new Set(SHARE_PHOTO_STYLES);
 
 const FREE_CARD_NOTE_MAX_CHARS = 560;
+export const MAX_BOUQUET_STEMS = 60;
+export const MAX_FREE_PAYLOAD_BYTES = 24 * 1024; // 24 KB ceiling for free non-media bouquets
+const MAX_NON_PHOTO_STEM_SEGMENT_CHARS = 220;
 
 function overlayPremiumOverrides(baseSet, overrideMaps) {
   const next = new Set(baseSet);
@@ -320,6 +323,8 @@ export function inspectCompactPayloadCoutureUsage(payload = '', extra = {}) {
   const reasons = [];
   const raw = String(payload || '').trim();
   let visibleStemCount = 0;
+  let totalStemCount = 0;
+  let oversizedNonPhotoStem = false;
   let noteCharCount = 0;
 
   const effective = resolveEffectiveCoutureSets(
@@ -380,6 +385,7 @@ export function inspectCompactPayloadCoutureUsage(payload = '', extra = {}) {
       };
       const presetStemCounts = { 5: 10, 6: 9, 7: 8, 8: 7, 9: 8, 10: 8, 11: 8, 12: 8, 13: 8, 14: 8, 15: 8 };
       visibleStemCount = presetStemCounts[presetIdx] || 5;
+      totalStemCount = visibleStemCount;
       for (const ft of presetFlowersByIdx[presetIdx] || []) {
         if (effective.flowers.has(ft)) {
           reasons.push(`Couture bloom (${ft})`);
@@ -388,7 +394,11 @@ export function inspectCompactPayloadCoutureUsage(payload = '', extra = {}) {
     } else {
       for (const sp of stemParts) {
         if (!sp || sp.length < 8) continue;
+        totalStemCount += 1;
         const [base, flagsStr = '0', , , , pStyleStr = ''] = sp.split('~');
+        if (pStyleStr === '' && sp.length > MAX_NON_PHOTO_STEM_SEGMENT_CHARS) {
+          oversizedNonPhotoStem = true;
+        }
         const flags = parseInt(flagsStr, 36) || 0;
         const isHidden = Boolean(flags & 4);
         if (isHidden) continue;
@@ -454,6 +464,8 @@ export function inspectCompactPayloadCoutureUsage(payload = '', extra = {}) {
     isCouture: reasons.length > 0,
     reasons: Array.from(new Set(reasons)),
     visibleStemCount,
+    totalStemCount,
+    oversizedNonPhotoStem,
     noteCharCount,
   };
 }
@@ -467,11 +479,35 @@ export async function verifyShortenCouturePermission(bodyObj = {}) {
       ? bodyObj.retentionDays
       : 30;
 
+  if (!payload.startsWith('#g=') && !payload.startsWith('#b=')) {
+    return {
+      ok: false,
+      statusCode: 400,
+      error: 'Invalid bouquet payload format.',
+    };
+  }
+
   await hydratePersistentOwnerVaultServer();
 
   const inspection = inspectCompactPayloadCoutureUsage(payload, {
     voiceAudioDataUrl: bodyObj.voiceAudioDataUrl || null,
   });
+
+  if (inspection.totalStemCount > MAX_BOUQUET_STEMS) {
+    return {
+      ok: false,
+      statusCode: 400,
+      error: `Bouquets can hold up to ${MAX_BOUQUET_STEMS} stems.`,
+    };
+  }
+
+  if (inspection.oversizedNonPhotoStem) {
+    return {
+      ok: false,
+      statusCode: 400,
+      error: 'Malformed or oversized stem payload.',
+    };
+  }
 
   const requiresPaidPass =
     inspection.isCouture || requestedPremium || requestedRetention > 30;
@@ -498,6 +534,13 @@ export async function verifyShortenCouturePermission(bodyObj = {}) {
     normKey !== 'BLOOM-KCFG-SHOP';
 
   if (!requiresPaidPass && !hasCandidatePassKey) {
+    if (payload.length > MAX_FREE_PAYLOAD_BYTES) {
+      return {
+        ok: false,
+        statusCode: 413,
+        error: 'Free bouquet payload exceeds the maximum allowed size.',
+      };
+    }
     return {
       ok: true,
       isPremium: false,

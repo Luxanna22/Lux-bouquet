@@ -168,6 +168,64 @@ export function isSuspiciousBotRequest(req, body) {
   return { suspicious: false, reason: null };
 }
 
+const AUTOMATED_SCRIPT_UA_REGEX =
+  /(curl\/|wget\/|python-requests|python-urllib|httpx|aiohttp|node-fetch|undici|axios\/|got\/|go-http-client|okhttp|java\/|postmanruntime|insomnia|scrapy|headlesschrome|playwright|puppeteer|phantomjs|libwww-perl|httpie|powershell|invoke-webrequest)/i;
+
+function isAllowedWriteOrigin(originOrReferer = '') {
+  const raw = String(originOrReferer || '').trim();
+  if (!raw) return false;
+  try {
+    const parsed = new URL(raw);
+    const host = parsed.hostname.toLowerCase();
+    return (
+      host === 'sendabouquet.online' ||
+      host === 'www.sendabouquet.online' ||
+      host.endsWith('.sendabouquet.online') ||
+      host.endsWith('.vercel.app') ||
+      host === 'localhost' ||
+      host === '127.0.0.1'
+    );
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Blocks automated CLI scripts, headless browsers, and cross-origin write bots on production hosts.
+ */
+export function isAutomatedScriptWriteRequest(req) {
+  const headers = (req && req.headers) || {};
+  const ua = String(headers['user-agent'] || '').trim();
+  if (ua && AUTOMATED_SCRIPT_UA_REGEX.test(ua)) {
+    return { blocked: true, reason: 'automated_script_ua' };
+  }
+
+  const host = String(headers['x-forwarded-host'] || headers.host || '')
+    .split(',')[0]
+    .trim()
+    .toLowerCase();
+  const isProductionHost =
+    host.includes('sendabouquet.online') || host.endsWith('.vercel.app');
+
+  if (isProductionHost) {
+    if (!ua || ua.length < 10) {
+      return { blocked: true, reason: 'missing_browser_ua' };
+    }
+    const origin = String(headers.origin || '').trim();
+    const referer = String(headers.referer || '').trim();
+    const secFetchSite = String(headers['sec-fetch-site'] || '').trim().toLowerCase();
+
+    if (secFetchSite && secFetchSite !== 'same-origin' && secFetchSite !== 'same-site') {
+      return { blocked: true, reason: 'cross_site_fetch' };
+    }
+    if (!isAllowedWriteOrigin(origin) && !isAllowedWriteOrigin(referer)) {
+      return { blocked: true, reason: 'invalid_origin' };
+    }
+  }
+
+  return { blocked: false, reason: null };
+}
+
 /**
  * Reads and parses a JSON request body with a strict byte limit to prevent payload DDoS.
  */
