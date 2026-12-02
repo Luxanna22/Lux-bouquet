@@ -323,8 +323,8 @@ export default function App() {
     loadSnapshot
   } = useBouquetStore();
 
-  const [activeTab, setActiveTab] = useState<'flowers' | 'wrap' | 'card' | 'layers' | 'templates'>('flowers');
-  const [mobileCategory, setMobileCategory] = useState<MobileCategory>('wrapping');
+  const [activeTab, setActiveTab] = useState<'flowers' | 'wrap' | 'card' | 'layers' | 'templates'>('templates');
+  const [mobileCategory, setMobileCategory] = useState<MobileCategory>('templates');
   const [mobilePopover, setMobilePopover] = useState<'color' | 'stem' | 'layers' | 'card' | 'voice' | null>(null);
   const [activeColorTarget, setActiveColorTarget] = useState<UnifiedColorTarget>('wrapper');
   const [isMobileToolsExpanded, setIsMobileToolsExpanded] = useState(true);
@@ -462,7 +462,7 @@ export default function App() {
       return false;
     }
   });
-  const [isMusicPlaying, setIsMusicPlaying] = useState(true);
+  const [isMusicPlaying, setIsMusicPlaying] = useState(false);
   const [desktopCanvasZoom, setDesktopCanvasZoom] = useState<number>(1);
   const [desktopCanvasPan, setDesktopCanvasPan] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
   const [toast, setToast] = useState<string | null>(null);
@@ -920,12 +920,11 @@ export default function App() {
     }
   }, [isDarkMode]);
 
-  // Autoplay soft music-box melody on load & unlock AudioContext on first user interaction if browser suspended it
+  // Keep background music off by default; still sync state & handle tab backgrounding when user enables it
   useEffect(() => {
     const unsubscribeMusic = musicBox.subscribe((playing) => {
       setIsMusicPlaying(playing);
     });
-    musicBox.start();
     setIsMusicPlaying(musicBox.getIsPlaying());
 
     const unlockAudio = () => {
@@ -1186,12 +1185,6 @@ export default function App() {
       setIsRecipientGiftModalOpen(false);
       setRecipientGiftClaimError(null);
       setIsBloomRevealActive(false);
-
-      if (nextScene === 'threshold') {
-        musicBox.start();
-        musicBox.resumeIfBlocked();
-        setIsMusicPlaying(true);
-      }
     },
     [selectItem, activeShortCode]
   );
@@ -1199,9 +1192,6 @@ export default function App() {
   const handleTouchDeliveryWaxSeal = useCallback(() => {
     if (isResolvingShortCode) return;
     playWaxSealUnsealChime();
-    musicBox.start();
-    musicBox.resumeIfBlocked();
-    setIsMusicPlaying(true);
     if (!isPreviewMode && deliveryIdentityKeyRef.current) {
       markDeliveryPreludeSeen(deliveryIdentityKeyRef.current);
     }
@@ -1209,9 +1199,6 @@ export default function App() {
   }, [isResolvingShortCode, isPreviewMode]);
 
   const handleSkipDeliveryToThreshold = useCallback(() => {
-    musicBox.start();
-    musicBox.resumeIfBlocked();
-    setIsMusicPlaying(true);
     if (!isPreviewMode && deliveryIdentityKeyRef.current) {
       markDeliveryPreludeSeen(deliveryIdentityKeyRef.current);
     }
@@ -1249,9 +1236,6 @@ export default function App() {
       }
       setEntranceSlideProgress(1);
       setIsDraggingEntranceSlider(false);
-      musicBox.start();
-      musicBox.resumeIfBlocked();
-      setIsMusicPlaying(true);
       setIsEntranceUnfurling(true);
 
       const timings = getDeliverySceneTimings(isReducedMotion);

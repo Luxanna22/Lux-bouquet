@@ -4300,6 +4300,9 @@ export const BouquetStage: React.FC<BouquetStageProps> = ({
       if (!el) return;
       el.removeAttribute('transform');
       el.removeAttribute('opacity');
+      if (el.style.display) {
+        el.style.display = '';
+      }
     };
     resetEl(wrapperBackMotionRef.current);
     resetEl(wrapperStemBundleMotionRef.current);
@@ -4341,9 +4344,21 @@ export const BouquetStage: React.FC<BouquetStageProps> = ({
     // Cache last written SVG attributes per node so unchanged values never cause DOM writes
     const lastTransformMap = new WeakMap<SVGGElement, string>();
     const lastOpacityMap = new WeakMap<SVGGElement, string>();
+    const lastDisplayMap = new WeakMap<SVGGElement, string>();
 
     const writeNodeMotion = (el: SVGGElement | null, transformStr: string, opacityVal: number) => {
       if (!el) return;
+      // Completely cull invisible stems from SVG rasterization & clipPath intersection
+      // before their staggered emergence starts (massive speedup on 15+ stem bouquets).
+      const displayStr = opacityVal <= 0.001 ? 'none' : '';
+      if (lastDisplayMap.get(el) !== displayStr) {
+        el.style.display = displayStr;
+        lastDisplayMap.set(el, displayStr);
+      }
+      if (displayStr === 'none') {
+        return;
+      }
+
       if (lastTransformMap.get(el) !== transformStr) {
         if (transformStr) {
           el.setAttribute('transform', transformStr);
@@ -4363,11 +4378,19 @@ export const BouquetStage: React.FC<BouquetStageProps> = ({
       }
     };
 
+    const stemCount = bloomPlan.items.length;
+    const isDenseBouquet = stemCount >= 14;
+    const emergenceFrameIntervalMs = stemCount >= 20 ? 32 : stemCount >= 14 ? 24 : 15;
+    const livingFrameIntervalMs =
+      stemCount >= 20 ? 50 : stemCount >= 14 ? 42 : LIVING_BREEZE_FRAME_INTERVAL_MS;
+    const rustleFrameIntervalMs = isDenseBouquet ? 24 : 15;
+
     let wrapperSettled = false;
     let cardSettled = false;
     let voiceSettled = false;
+    const stemEmergenceSettled = new Uint8Array(stemCount);
 
-    const applyFrameAt = (elapsedMs: number, liveTimeSec: number, dtSec: number) => {
+    const applyFrameAt = (elapsedMs: number, liveTimeSec: number, dtSec: number, isEmergencePhase: boolean) => {
       // Beat 1: Wrapper & ribbon settle (skipped completely once settled!)
       if (!wrapperSettled) {
         const wrapEval = evaluateWrapperReveal(bloomPlan, elapsedMs);
@@ -4383,21 +4406,46 @@ export const BouquetStage: React.FC<BouquetStageProps> = ({
 
       // Beat 2 & Beat 3 (Photocards) + Living Breeze & Rustle
       let anyRustleEnergy = false;
-      for (let i = 0; i < bloomPlan.items.length; i++) {
+      for (let i = 0; i < stemCount; i++) {
         const stem = bloomPlan.items[i];
+        const node = itemMotionRefs.current.get(stem.id) || null;
+        const clocheNode = clocheStemRefs.current.get(stem.id) || null;
+
+        // During emergence on dense bouquets, skip stems that haven't started yet or already settled
+        // at their resting pose so only actively-blooming stems trigger SVG repaints.
+        if (isEmergencePhase) {
+          if (elapsedMs < stem.delayMs) {
+            writeNodeMotion(node, '', 0);
+            writeNodeMotion(clocheNode, '', 0);
+            continue;
+          }
+          if (elapsedMs >= stem.delayMs + stem.durationMs) {
+            if (!stemEmergenceSettled[i]) {
+              writeNodeMotion(node, '', 1);
+              writeNodeMotion(clocheNode, '', 1);
+              stemEmergenceSettled[i] = 1;
+            }
+            continue;
+          }
+        }
+
         const rustle = rustleStateMapRef.current.get(stem.id);
         if (rustle && dtSec > 0 && !bloomPlan.reducedMotion) {
           if (stepRustlePhysics(rustle, stem, dtSec)) {
             anyRustleEnergy = true;
           }
         }
-        const evalT = evaluateStemFrame(stem, elapsedMs, liveTimeSec, rustle, bloomPlan.reducedMotion);
-        const node = itemMotionRefs.current.get(stem.id);
+        const evalT = evaluateStemFrame(
+          stem,
+          elapsedMs,
+          liveTimeSec,
+          rustle,
+          bloomPlan.reducedMotion
+        );
         if (node) {
           const tStr = formatPivotMotionTransform(evalT, stem.pivotX, stem.pivotY);
           writeNodeMotion(node, tStr, evalT.opacity);
         }
-        const clocheNode = clocheStemRefs.current.get(stem.id);
         if (clocheNode) {
           const cStr = formatPivotMotionTransform(evalT, 300, 484);
           writeNodeMotion(clocheNode, cStr, evalT.opacity);
@@ -4460,7 +4508,7 @@ export const BouquetStage: React.FC<BouquetStageProps> = ({
         s.velY = 0;
       });
       activeRustleRef.current = false;
-      applyFrameAt(0, 0, 0);
+      applyFrameAt(0, 0, 0, true);
       if (svgEl) svgEl.setAttribute('data-bloom-phase', 'hidden');
       return;
     }
@@ -4486,7 +4534,7 @@ export const BouquetStage: React.FC<BouquetStageProps> = ({
     let cancelled = false;
 
     if (svgEl) svgEl.setAttribute('data-bloom-phase', 'animating');
-    applyFrameAt(0, 0, 0);
+    applyFrameAt(0, 0, 0, true);
 
     const tick = (nowMs: number) => {
       if (cancelled) return;
@@ -4500,24 +4548,25 @@ export const BouquetStage: React.FC<BouquetStageProps> = ({
         lastPaintMs = nowMs;
       }
 
-      // Adaptive frame pacing: full refresh rate during spring emergence or active rustle,
-      // calm ~30fps cadence once fully settled in gentle ambient breeze (halves SVG paint load).
-      if (
-        finishedNotified &&
-        !activeRustleRef.current &&
-        lastPaintMs !== null &&
-        nowMs - lastPaintMs < LIVING_BREEZE_FRAME_INTERVAL_MS
-      ) {
+      // Adaptive frame pacing: caps 90Hz/120Hz mobile over-painting and scales cadence
+      // smoothly for dense 14+/20+ stem bouquets during both emergence and ambient breeze.
+      const minIntervalMs = !finishedNotified
+        ? emergenceFrameIntervalMs
+        : activeRustleRef.current
+        ? rustleFrameIntervalMs
+        : livingFrameIntervalMs;
+
+      if (lastPaintMs !== null && nowMs - lastPaintMs < minIntervalMs) {
         rafId = window.requestAnimationFrame(tick);
         return;
       }
 
       const elapsedMs = Math.max(0, nowMs - startTimeMs - accumulatedPauseMs);
       const dtSec =
-        lastPaintMs === null ? 0.016 : Math.min(0.032, Math.max(0.001, (nowMs - lastPaintMs) / 1000));
+        lastPaintMs === null ? 0.016 : Math.min(0.04, Math.max(0.001, (nowMs - lastPaintMs) / 1000));
       lastPaintMs = nowMs;
 
-      applyFrameAt(elapsedMs, elapsedMs / 1000, dtSec);
+      applyFrameAt(elapsedMs, elapsedMs / 1000, dtSec, !finishedNotified);
 
       if (!cardNotified && elapsedMs >= bloomPlan.cardDelayMs) {
         cardNotified = true;
