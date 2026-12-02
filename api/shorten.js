@@ -616,7 +616,7 @@ export default async function handler(req, res) {
       );
       res.statusCode = 200;
       res.setHeader('Content-Type', 'application/json; charset=utf-8');
-      res.setHeader('Cache-Control', 'public, s-maxage=45, stale-while-revalidate=300');
+      res.setHeader('Cache-Control', 'public, s-maxage=15, stale-while-revalidate=30');
       res.end(JSON.stringify({ ok: true, entries: filteredCached, cached: true }));
       return;
     }
@@ -757,7 +757,7 @@ export default async function handler(req, res) {
 
     res.statusCode = 200;
     res.setHeader('Content-Type', 'application/json; charset=utf-8');
-    res.setHeader('Cache-Control', 'public, s-maxage=45, stale-while-revalidate=300');
+    res.setHeader('Cache-Control', 'public, s-maxage=15, stale-while-revalidate=30');
     res.end(
       JSON.stringify({
         ok: true,

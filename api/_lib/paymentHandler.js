@@ -2951,15 +2951,17 @@ export async function hydrateOwnerBouquetLogServer(options = {}) {
   let firestoreLogUpdatedAtMs = 0;
   let firestoreReachable = false;
   let blobHadLog = false;
+  let fetchedBlobLog = null;
+  let fetchedFirestoreLog = null;
 
-  // 1. Hydrate from Private Vercel Blob mirror first (works seamlessly even if Firestore returns 429)
+  // 1. Read Private Vercel Blob mirror (works seamlessly even if Firestore returns 429)
   if (isVercelBlobConfigured()) {
     try {
       const blobRes = await fetchAdminBouquetLogWithStatusFromBlob();
       if (blobRes.reachable) {
         bouquetLogBlobHydrated = true;
         if (blobRes.exists && blobRes.log) {
-          mergeRemoteOwnerBouquetLogIntoMemory(blobRes.log);
+          fetchedBlobLog = blobRes.log;
           blobLogUpdatedAtMs = Date.parse(blobRes.log.updatedAt || '') || 0;
           blobHadLog = true;
           logHydrated = true;
@@ -2970,7 +2972,7 @@ export async function hydrateOwnerBouquetLogServer(options = {}) {
     }
   }
 
-  // 2. Hydrate from Firestore persistent Admin Bouquet Log document
+  // 2. Read Firestore persistent Admin Bouquet Log document
   try {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 4500);
@@ -2994,8 +2996,8 @@ export async function hydrateOwnerBouquetLogServer(options = {}) {
         if (rawJson) {
           try {
             const parsed = JSON.parse(rawJson);
+            fetchedFirestoreLog = parsed;
             firestoreLogUpdatedAtMs = Date.parse(parsed?.updatedAt || '') || 0;
-            mergeRemoteOwnerBouquetLogIntoMemory(parsed);
           } catch {
             // Ignore malformed JSON
           }
@@ -3005,6 +3007,20 @@ export async function hydrateOwnerBouquetLogServer(options = {}) {
     }
   } catch {
     // Keep current in-memory + Blob log
+  }
+
+  // Prefer the authoritative newer store: if Firestore is newer/equal (e.g. when Blob is read-only/over quota),
+  // replace in-memory log from Firestore cleanly so stale deleted entries in Blob never resurrect.
+  if (fetchedFirestoreLog && firestoreLogUpdatedAtMs >= blobLogUpdatedAtMs) {
+    OWNER_BOUQUET_LOG.clear();
+    mergeRemoteOwnerBouquetLogIntoMemory(fetchedFirestoreLog);
+  } else {
+    if (fetchedBlobLog) {
+      mergeRemoteOwnerBouquetLogIntoMemory(fetchedBlobLog);
+    }
+    if (fetchedFirestoreLog) {
+      mergeRemoteOwnerBouquetLogIntoMemory(fetchedFirestoreLog);
+    }
   }
 
   // 3. Backfill any pre-existing bouquets from Garland feed (both Vercel Blob & Firestore)
