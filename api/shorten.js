@@ -1088,17 +1088,28 @@ export default async function handler(req, res) {
       OWNER_DELETED_BOUQUET_CODES.delete(code);
       saveShortPayload(code, payload, extra);
 
-      // 1. Dual-write eternal persistence: save to BOTH Firebase Firestore AND Private Vercel Blob in parallel!
-      // Even if Firestore hits its daily free-tier read/write quota (429), Vercel Blob persists full photos + voice seamlessly.
+      // 1. Save to Firestore first (20K free writes/day). Only write to Vercel Blob for Couture/media
+      // bouquets or as automatic fallback if Firestore fails, preserving the 2K/month Blob Advanced Ops quota.
       const cleanPayloadForBlob =
         extra.voiceAudioDataUrl && typeof extra.voiceAudioDataUrl === 'string'
           ? stripInlineAudioFromCompactPayloadServer(String(payload))
           : String(payload);
 
-      const [firestoreResult, blobSaved] = await Promise.all([
-        saveToFirestoreRest(code, payload, extra).catch(() => ({ ok: false, assetIds: [] })),
-        isVercelBlobConfigured()
-          ? saveBouquetToBlob(code, {
+      const firestoreResult = await saveToFirestoreRest(code, payload, extra).catch(() => ({
+        ok: false,
+        assetIds: [],
+      }));
+
+      const needsBlobMirror =
+        Boolean(extra.isPremium) ||
+        Boolean(coutureCheck.pass) ||
+        Boolean(extra.voiceAudioDataUrl) ||
+        payload.length > 24 * 1024 ||
+        !firestoreResult.ok;
+
+      const blobSaved =
+        needsBlobMirror && isVercelBlobConfigured()
+          ? await saveBouquetToBlob(code, {
               payload: cleanPayloadForBlob,
               voiceAudioDataUrl: extra.voiceAudioDataUrl || null,
               voiceStyle: extra.voiceStyle || null,
@@ -1108,8 +1119,7 @@ export default async function handler(req, res) {
               retentionDays: extra.retentionDays,
               createdAt: new Date().toISOString(),
             }).catch(() => false)
-          : Promise.resolve(false),
-      ]);
+          : false;
 
       // 1a. Register 1-time Pay-It-Forward Recipient Gift Box slot if sealed with an eligible pass
       const giftSlot = await registerSharedBouquetGiftOfferServer({

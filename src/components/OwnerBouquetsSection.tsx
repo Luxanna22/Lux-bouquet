@@ -251,38 +251,56 @@ export const OwnerBouquetsSection: React.FC<OwnerBouquetsSectionProps> = ({
     if (isBulk) setIsBulkDeleting(true);
     else codes.forEach((c) => markCodeBusy(c, true));
 
+    const BATCH_SIZE = 12;
+    let totalDeleted = 0;
+    let failedBatches = 0;
+
     try {
-      const res = await fetch('/api/payments/verify-action', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          action: 'delete_owner_bouquets',
-          adminSessionToken,
-          deviceTokenHash,
-          codes,
-        }),
-      });
-      const data = await res.json();
-      if (res.ok && data.ok) {
-        if (Array.isArray(data.bouquetLog)) {
-          onSyncBouquetLog(data.bouquetLog, data.analytics);
-        }
-        setSelectedCodes((prev) => {
-          const next = new Set(prev);
-          codes.forEach((c) => next.delete(c));
-          return next;
+      for (let i = 0; i < codes.length; i += BATCH_SIZE) {
+        const batch = codes.slice(i, i + BATCH_SIZE);
+        const res = await fetch('/api/payments/verify-action', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'delete_owner_bouquets',
+            adminSessionToken,
+            deviceTokenHash,
+            codes: batch,
+          }),
         });
-        setConfirmDeleteCode(null);
-        setConfirmBulkDelete(false);
-        const count = Array.isArray(data.deletedCodes) ? data.deletedCodes.length : codes.length;
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.ok) {
+          if (Array.isArray(data.bouquetLog)) {
+            onSyncBouquetLog(data.bouquetLog, data.analytics);
+          }
+          setSelectedCodes((prev) => {
+            const next = new Set(prev);
+            batch.forEach((c) => next.delete(c));
+            return next;
+          });
+          totalDeleted += Array.isArray(data.deletedCodes) ? data.deletedCodes.length : batch.length;
+        } else {
+          failedBatches += 1;
+        }
+      }
+
+      setConfirmDeleteCode(null);
+      setConfirmBulkDelete(false);
+      if (totalDeleted > 0) {
         onToast(
-          `Permanently deleted ${count} bouquet${count === 1 ? '' : 's'} from Firestore & Garland.`
+          failedBatches > 0
+            ? `Deleted ${totalDeleted} bouquet${totalDeleted === 1 ? '' : 's'} (${failedBatches} batch${failedBatches === 1 ? '' : 'es'} failed — tap Sync Archive to retry).`
+            : `Permanently deleted ${totalDeleted} bouquet${totalDeleted === 1 ? '' : 's'} from Firestore & Garland.`
         );
       } else {
-        onToast(data.message || 'Could not delete bouquet(s).');
+        onToast('Could not delete bouquet(s). Try syncing archive and retrying.');
       }
     } catch {
-      onToast('Network error deleting bouquet(s).');
+      onToast(
+        totalDeleted > 0
+          ? `Deleted ${totalDeleted} before a network error — click Delete Selected again to finish.`
+          : 'Network error deleting bouquet(s).'
+      );
     } finally {
       if (isBulk) setIsBulkDeleting(false);
       else codes.forEach((c) => markCodeBusy(c, false));
@@ -294,6 +312,31 @@ export const OwnerBouquetsSection: React.FC<OwnerBouquetsSectionProps> = ({
       const next = new Set(prev);
       if (next.has(code)) next.delete(code);
       else next.add(code);
+      return next;
+    });
+  };
+
+  const spamEntries = useMemo(
+    () =>
+      bouquetLog.filter(
+        (e) =>
+          (e.flowerCount || 0) > 60 ||
+          ((e.payloadBytes || 0) > 100_000 && !(e.photoCount || 0) && !e.hasVoice)
+      ),
+    [bouquetLog]
+  );
+
+  const allSpamSelected =
+    spamEntries.length > 0 && spamEntries.every((e) => selectedCodes.has(e.code));
+
+  const toggleSelectSpam = () => {
+    setSelectedCodes((prev) => {
+      const next = new Set(prev);
+      if (allSpamSelected) {
+        spamEntries.forEach((e) => next.delete(e.code));
+      } else {
+        spamEntries.forEach((e) => next.add(e.code));
+      }
       return next;
     });
   };
@@ -551,6 +594,22 @@ export const OwnerBouquetsSection: React.FC<OwnerBouquetsSectionProps> = ({
             </div>
 
             <div className="flex items-center gap-2 shrink-0 flex-wrap">
+              {spamEntries.length > 0 && (
+                <button
+                  type="button"
+                  data-testid="owner-bouquets-select-spam-btn"
+                  onClick={toggleSelectSpam}
+                  className="px-3 py-2 rounded-lg border border-amber-500/60 bg-amber-500/10 text-amber-800 dark:text-amber-300 hover:bg-amber-500/20 text-xs font-medium inline-flex items-center gap-1.5 transition cursor-pointer"
+                >
+                  <AlertTriangle className="w-3.5 h-3.5" />
+                  <span>
+                    {allSpamSelected
+                      ? `Deselect Spam (${spamEntries.length})`
+                      : `Select Spam (${spamEntries.length})`}
+                  </span>
+                </button>
+              )}
+
               {filteredEntries.length > 0 && (
                 <button
                   type="button"

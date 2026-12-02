@@ -3,6 +3,7 @@ import {
   applySecurityHeaders,
   checkRateLimit,
   extractClientIp,
+  isAutomatedScriptWriteRequest,
   isSuspiciousBotRequest,
   readSafeJsonBody,
 } from './_lib/securityGuard.js';
@@ -23,6 +24,19 @@ export default async function handler(req, res) {
     res.statusCode = 405;
     res.setHeader('Content-Type', 'application/json; charset=utf-8');
     res.end(JSON.stringify({ ok: false, error: 'Method not allowed' }));
+    return;
+  }
+
+  const autoWriteCheck = isAutomatedScriptWriteRequest(req);
+  if (autoWriteCheck.blocked) {
+    res.statusCode = 403;
+    res.setHeader('Content-Type', 'application/json; charset=utf-8');
+    res.end(
+      JSON.stringify({
+        ok: false,
+        error: 'Automated or cross-origin email delivery requests are blocked.',
+      })
+    );
     return;
   }
 
